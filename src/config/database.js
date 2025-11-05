@@ -1,14 +1,11 @@
 const mongoose = require('mongoose');
 const { logger } = require('../utils/logger');
+const config = require('./index');
 
 const connectDatabase = async () => {
   try {
-    const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/shopwise';
-    
-    const options = {
-      useNewUrlParser: true,
-      useUnifiedTopology: true,
-    };
+    const MONGODB_URI = config.mongodb.uri;
+    const options = config.mongodb.options;
 
     const conn = await mongoose.connect(MONGODB_URI, options);
 

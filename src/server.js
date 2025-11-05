@@ -1,24 +1,25 @@
-const dotenv = require('dotenv');
-const path = require('path');
+const dotenv = require("dotenv");
+const path = require("path");
 
 // Load environment variables
-dotenv.config({ path: path.join(__dirname, '..', '.env') });
+dotenv.config({ path: path.join(__dirname, "..", ".env") });
 
-const app = require('./app');
-const { connectDatabase } = require('./config/database');
-const { logger } = require('./utils/logger');
+const app = require("./app");
+const { connectDatabase } = require("./config/database");
+const { logger } = require("./utils/logger");
+const config = require('./config');
 
 // Handle uncaught exceptions
-process.on('uncaughtException', (err) => {
-  logger.error('UNCAUGHT EXCEPTION! 💥 Shutting down...');
+process.on("uncaughtException", (err) => {
+  logger.error("UNCAUGHT EXCEPTION! Shutting down...");
   logger.error(err.name, err.message);
   logger.error(err.stack);
   process.exit(1);
 });
 
 // Server configuration
-const PORT = process.env.PORT || 5000;
-const NODE_ENV = process.env.NODE_ENV || 'development';
+const PORT = config.port;
+const NODE_ENV = config.env;
 
 let server;
 
@@ -30,37 +31,26 @@ const startServer = async () => {
 
     // Start listening
     server = app.listen(PORT, () => {
-      logger.info(`🚀 Server running in ${NODE_ENV} mode on port ${PORT}`);
-      logger.info(`📝 API Documentation: http://localhost:${PORT}/api-docs`);
+      logger.info(`Server running in ${NODE_ENV} mode on port ${PORT}`);
     });
   } catch (error) {
-    logger.error('Failed to start server:', error);
+    logger.error("Failed to start server:", error);
     process.exit(1);
   }
 };
 
 // Handle unhandled promise rejections
-process.on('unhandledRejection', (err) => {
-  logger.error('UNHANDLED REJECTION! 💥 Shutting down...');
+process.on("unhandledRejection", (err) => {
+  logger.error("UNHANDLED REJECTION! Shutting down...");
   logger.error(err.name, err.message);
   logger.error(err.stack);
-  
+
   if (server) {
     server.close(() => {
       process.exit(1);
     });
   } else {
     process.exit(1);
-  }
-});
-
-// Graceful shutdown
-process.on('SIGTERM', () => {
-  logger.info('👋 SIGTERM received. Shutting down gracefully...');
-  if (server) {
-    server.close(() => {
-      logger.info('💥 Process terminated!');
-    });
   }
 });
 

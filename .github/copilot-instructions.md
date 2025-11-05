@@ -66,33 +66,58 @@ Always use consistent response format:
   "pagination": { /* if applicable */ }
 }
 
-// Error Response
+// Error Response (UNIFIED FORMAT)
 {
   "success": false,
-  "message": "Error description",
+  "message": "Human-readable error message",
   "error": {
     "code": "ERROR_CODE",
-    "details": {}
+    "type": "ErrorType"
+  }
+}
+
+// Error Response with Validation Details
+{
+  "success": false,
+  "message": "Validation failed",
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "type": "ValidationError",
+    "details": {
+      "email": "Email is required",
+      "password": "Password must be at least 8 characters"
+    }
   }
 }
 ```
 
 ### Error Handling
-- Use **custom error classes** extending Error
+- Use **custom error classes** with error codes from `constants/error-codes.js`
 - Implement **centralized error handler** middleware
 - Always **log errors** with context
 - Return **appropriate HTTP status codes**
 - Never expose **sensitive information** in error messages
+- **ALL errors MUST include error code and type** for consistency
 
 ```javascript
-// Example error handling
-class ValidationError extends Error {
-  constructor(message, details = {}) {
-    super(message);
-    this.name = 'ValidationError';
-    this.statusCode = 400;
-    this.details = details;
-  }
+// Example error handling with error codes
+const { AuthenticationError } = require('../errors');
+const { ERROR_CODES } = require('../constants/error-codes');
+
+// In service
+if (!user) {
+  throw new AuthenticationError(
+    'Invalid credentials', 
+    ERROR_CODES.INVALID_CREDENTIALS
+  );
+}
+
+// Validation error with details
+if (validationFails) {
+  throw new ValidationError('Validation failed', {
+    email: 'Email is required',
+    password: 'Password must be at least 8 characters'
+  });
 }
 
 // In controller
@@ -160,6 +185,35 @@ class ProductRepository {
 - Use **descriptive test names**: `should return user when valid ID is provided`
 - Mock external dependencies
 - Aim for **80%+ code coverage**
+
+### Error Codes
+- Always use error codes from `src/constants/error-codes.js`
+- Error codes follow format: `CATEGORY_SPECIFIC_ERROR`
+- Categories: VALIDATION, AUTH, RESOURCE, DATABASE, EXTERNAL, SYSTEM
+- Include error code in all thrown errors
+- Use specific codes for better error tracking and i18n support
+
+**Common Error Codes:**
+```javascript
+// Authentication
+ERROR_CODES.INVALID_CREDENTIALS
+ERROR_CODES.TOKEN_EXPIRED
+ERROR_CODES.ACCOUNT_SUSPENDED
+
+// Validation
+ERROR_CODES.VALIDATION_ERROR
+ERROR_CODES.INVALID_EMAIL
+
+// Resources
+ERROR_CODES.USER_NOT_FOUND
+ERROR_CODES.PRODUCT_NOT_FOUND
+
+// Conflicts
+ERROR_CODES.EMAIL_ALREADY_EXISTS
+ERROR_CODES.DUPLICATE_ENTRY
+```
+
+See `docs/ERROR_HANDLING_GUIDE.md` for complete error code reference.
 
 ### Documentation
 - Add **JSDoc comments** for all public functions and classes

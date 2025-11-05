@@ -2,8 +2,7 @@
   "name": "shopwise-backend",
   "version": "1.0.0",
   "description": "REST API backend for ShopWise AI shopping assistant platform",
-  "main": "src/server.js",
-  "scripts": {
+  "main": "src/server.js",  "scripts": {
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
     "test": "jest --detectOpenHandles",
@@ -13,7 +12,10 @@
     "lint:fix": "eslint src/**/*.js --fix",
     "format": "prettier --write \"src/**/*.js\"",
     "seed": "node scripts/seed-database.js",
+    "seed:clear": "node scripts/seed-database.js --clear",
     "create-admin": "node scripts/create-admin.js",
+    "db:test": "node scripts/test-connection.js",
+    "db:backup": "node scripts/backup-database.js",
     "docs": "node scripts/generate-docs.js"
   },
   "keywords": [

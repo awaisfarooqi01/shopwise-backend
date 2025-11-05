@@ -8,13 +8,12 @@ module.exports = {
   // App
   env: process.env.NODE_ENV || 'development',
   port: parseInt(process.env.PORT, 10) || 5000,
-  
-  // Database
+    // Database
   mongodb: {
     uri: process.env.MONGODB_URI || 'mongodb://localhost:27017/shopwise',
     options: {
-      useNewUrlParser: true,
-      useUnifiedTopology: true,
+      // useNewUrlParser and useUnifiedTopology are deprecated in MongoDB driver v4+
+      // They are no longer needed
     },
   },
   

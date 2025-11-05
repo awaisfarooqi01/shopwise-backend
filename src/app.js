@@ -4,6 +4,7 @@ const cors = require('cors');
 const mongoSanitize = require('express-mongo-sanitize');
 const compression = require('compression');
 
+const config = require('./config');
 const routes = require('./api/routes');
 const errorHandler = require('./api/middlewares/error-handler.middleware');
 const { logger } = require('./utils/logger');
@@ -16,13 +17,13 @@ app.use(helmet());
 
 // CORS configuration
 app.use(cors({
-  origin: process.env.CORS_ORIGIN || '*',
+  origin: config.cors.origin,
   credentials: true,
 }));
 
 // Body parser
-app.use(express.json({ limit: '10mb' }));
-app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+app.use(express.json({ limit: `${config.pagination.defaultPageSize}mb` }));
+app.use(express.urlencoded({ extended: true, limit: `${config.pagination.defaultPageSize}mb` }));
 
 // Data sanitization against NoSQL query injection
 app.use(mongoSanitize());
@@ -37,16 +38,6 @@ if (process.env.NODE_ENV === 'development') {
     next();
   });
 }
-
-// Health check route
-app.get('/health', (req, res) => {
-  res.status(200).json({
-    status: 'success',
-    message: 'Server is running',
-    timestamp: new Date().toISOString(),
-    environment: process.env.NODE_ENV,
-  });
-});
 
 // API routes
 app.use('/api', routes);

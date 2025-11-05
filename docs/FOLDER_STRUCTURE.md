@@ -17,8 +17,10 @@ shopwise-backend/
 │   │   │   │   ├── product.routes.js   # Product routes
 │   │   │   │   ├── search.routes.js    # Search routes
 │   │   │   │   ├── alert.routes.js     # Price alert routes
-│   │   │   │   ├── comparison.routes.js # Price comparison routes
 │   │   │   │   ├── review.routes.js    # Review routes
+│   │   │   │   ├── notification.routes.js # Notification routes
+│   │   │   │   ├── platform.routes.js  # Platform routes
+│   │   │   │   ├── category.routes.js  # Category routes
 │   │   │   │   └── admin.routes.js     # Admin routes
 │   │   │   └── index.js                # Main routes entry
 │   │   │
@@ -28,8 +30,10 @@ shopwise-backend/
 │   │   │   ├── product.controller.js
 │   │   │   ├── search.controller.js
 │   │   │   ├── alert.controller.js
-│   │   │   ├── comparison.controller.js
 │   │   │   ├── review.controller.js
+│   │   │   ├── notification.controller.js
+│   │   │   ├── platform.controller.js
+│   │   │   ├── category.controller.js
 │   │   │   └── admin.controller.js
 │   │   │
 │   │   ├── middlewares/                # Express middlewares
@@ -48,6 +52,10 @@ shopwise-backend/
 │   │       ├── user.validation.js
 │   │       ├── product.validation.js
 │   │       ├── alert.validation.js
+│   │       ├── review.validation.js
+│   │       ├── notification.validation.js
+│   │       ├── platform.validation.js
+│   │       ├── category.validation.js
 │   │       └── common.validation.js
 │   │
 │   ├── services/                       # Business logic layer
@@ -75,8 +83,12 @@ shopwise-backend/
 │   │   ├── review/
 │   │   │   ├── review.service.js       # Review management
 │   │   │   └── sentiment.service.js    # Review sentiment analysis
-│   │   ├── seller/
-│   │   │   └── trust-score.service.js  # Seller trust scoring
+│   │   ├── notification/
+│   │   │   └── notification.service.js # Notification management
+│   │   ├── platform/
+│   │   │   └── platform.service.js     # Platform management
+│   │   ├── category/
+│   │   │   └── category.service.js     # Category management
 │   │   ├── cache/
 │   │   │   └── cache.service.js        # Redis caching
 │   │   └── external/
@@ -91,8 +103,10 @@ shopwise-backend/
 │   │   ├── price-history.repository.js
 │   │   ├── alert.repository.js
 │   │   ├── review.repository.js
-│   │   ├── seller.repository.js
+│   │   ├── notification.repository.js
 │   │   ├── platform.repository.js
+│   │   ├── category.repository.js
+│   │   ├── search-history.repository.js
 │   │   └── base.repository.js          # Base repository class
 │   │
 │   ├── models/                         # Mongoose models
@@ -102,9 +116,10 @@ shopwise-backend/
 │   │   ├── price-history.model.js
 │   │   ├── alert.model.js
 │   │   ├── review.model.js
-│   │   ├── seller.model.js
-│   │   ├── platform.model.js
 │   │   ├── notification.model.js
+│   │   ├── platform.model.js
+│   │   ├── category.model.js
+│   │   ├── search-history.model.js
 │   │   └── index.js                    # Models export
 │   │
 │   ├── utils/                          # Utility functions
@@ -151,7 +166,8 @@ shopwise-backend/
 │   │   ├── listeners/
 │   │   │   ├── user-events.listener.js
 │   │   │   ├── price-events.listener.js
-│   │   │   └── alert-events.listener.js
+│   │   │   ├── alert-events.listener.js
+│   │   │   └── notification-events.listener.js
 │   │   └── index.js
 │   │
 │   ├── docs/                           # API documentation
@@ -162,6 +178,7 @@ shopwise-backend/
 │   │   ├── seeders/                    # Database seeders
 │   │   │   ├── user.seeder.js
 │   │   │   ├── platform.seeder.js
+│   │   │   ├── category.seeder.js
 │   │   │   └── index.js
 │   │   └── migrations/                 # Migration scripts
 │   │       └── README.md
