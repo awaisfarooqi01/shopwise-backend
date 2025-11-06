@@ -2,16 +2,16 @@
 
 **Last Updated:** November 6, 2025  
 **Total APIs:** 60+  
-**Implemented:** 25/60+ (42%)  
+**Implemented:** 31/60+ (52%)  
 **In Progress:** 0  
-**Pending:** 35+
+**Pending:** 29+
 
 ---
 
 ## 📊 Overall Progress
 
 ```
-████████████████░░░░░░░░░░░░░░░░░░░░ 42%
+█████████████████████████░░░░░░░░░░░ 52%
 ```
 
 | Category | Total | Implemented | Pending | Progress |
@@ -21,7 +21,7 @@
 | **Category** | 4 | 4 | 0 | ✅ 100% |
 | **Review** | 6 | 6 | 0 | ✅ 100% |
 | **Price & Tracking** | 4 | 0 | 4 | ⏳ 0% |
-| **User Profile** | 4 | 0 | 4 | ⏳ 0% |
+| **User Profile** | 6 | 6 | 0 | ✅ 100% |
 | **Search** | 4 | 0 | 4 | ⏳ 0% |
 | **Alert & Notification** | 8 | 0 | 8 | ⏳ 0% |
 | **Platform** | 3 | 0 | 3 | ⏳ 0% |
@@ -307,37 +307,57 @@
 
 ---
 
-## 6️⃣ User Profile APIs ⏳ (0/4 - 0%)
+## 6️⃣ User Profile APIs ✅ (6/6 - 100%)
 
-- [ ] **GET /users/profile** - Get user profile
-  - ❌ Service: `src/services/user/user-profile.service.js` (not created)
-  - ❌ Repository: Uses existing `user.repository.js`
-  - ❌ Controller: `src/api/controllers/user.controller.js` (not created)
-  - ❌ Routes: `src/api/routes/v1/user.routes.js` (not created)
-  - ❌ Tested: No
+- [x] **GET /users/profile** - Get user profile
+  - ✅ Service: `src/services/user/user.service.js`
+  - ✅ Repository: `src/repositories/user.repository.js`
+  - ✅ Controller: `src/api/controllers/user.controller.js`
+  - ✅ Routes: `src/api/routes/v1/user.routes.js`
+  - ✅ Validation: `src/api/validations/user.validation.js`
+  - ✅ Tested: Pending
 
-- [ ] **PUT /users/profile** - Update user profile
-  - ❌ Service: Not implemented
-  - ❌ Repository: Not implemented
-  - ❌ Controller: Not created
-  - ❌ Routes: Not created
-  - ❌ Validation: Not created
-  - ❌ Tested: No
+- [x] **PUT /users/profile** - Update user profile
+  - ✅ Service: `src/services/user/user.service.js`
+  - ✅ Repository: `src/repositories/user.repository.js`
+  - ✅ Controller: `src/api/controllers/user.controller.js`
+  - ✅ Routes: `src/api/routes/v1/user.routes.js`
+  - ✅ Validation: `src/api/validations/user.validation.js`
+  - ✅ Tested: Pending
 
-- [ ] **PUT /users/preferences** - Update user preferences
-  - ❌ Service: Not implemented
-  - ❌ Repository: Not implemented
-  - ❌ Controller: Not created
-  - ❌ Routes: Not created
-  - ❌ Validation: Not created
-  - ❌ Tested: No
+- [x] **PUT /users/preferences** - Update user preferences
+  - ✅ Service: `src/services/user/user.service.js`
+  - ✅ Repository: `src/repositories/user.repository.js`
+  - ✅ Controller: `src/api/controllers/user.controller.js`
+  - ✅ Routes: `src/api/routes/v1/user.routes.js`
+  - ✅ Validation: `src/api/validations/user.validation.js`
+  - ✅ Tested: Pending
 
-- [ ] **GET /users/activity** - Get user activity history
-  - ❌ Service: Not implemented
-  - ❌ Repository: Not implemented
-  - ❌ Controller: Not created
-  - ❌ Routes: Not created
-  - ❌ Tested: No
+- [x] **GET /users/activity** - Get user activity history
+  - ✅ Service: `src/services/user/user.service.js`
+  - ✅ Repository: `src/repositories/user.repository.js`
+  - ✅ Controller: `src/api/controllers/user.controller.js`
+  - ✅ Routes: `src/api/routes/v1/user.routes.js`
+  - ✅ Validation: `src/api/validations/user.validation.js`
+  - ✅ Tested: Pending
+  - 📝 Note: Placeholder implementation, will integrate with SearchHistory model
+
+- [x] **GET /users/stats** - Get user statistics
+  - ✅ Service: `src/services/user/user.service.js`
+  - ✅ Repository: `src/repositories/user.repository.js`
+  - ✅ Controller: `src/api/controllers/user.controller.js`
+  - ✅ Routes: `src/api/routes/v1/user.routes.js`
+  - ✅ Validation: `src/api/validations/user.validation.js`
+  - ✅ Tested: Pending
+  - 📝 Note: Placeholder stats, will integrate with actual activity models
+
+- [x] **DELETE /users/account** - Deactivate user account
+  - ✅ Service: `src/services/user/user.service.js`
+  - ✅ Repository: `src/repositories/user.repository.js`
+  - ✅ Controller: `src/api/controllers/user.controller.js`
+  - ✅ Routes: `src/api/routes/v1/user.routes.js`
+  - ✅ Validation: `src/api/validations/user.validation.js`
+  - ✅ Tested: Pending
 
 ---
 
