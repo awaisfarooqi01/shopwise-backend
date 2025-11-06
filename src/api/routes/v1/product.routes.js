@@ -5,6 +5,7 @@
 
 const express = require('express');
 const productController = require('../../controllers/product.controller');
+const reviewController = require('../../controllers/review.controller');
 const { validate } = require('../../middlewares/validate.middleware');
 const {
   getProductsSchema,
@@ -19,6 +20,12 @@ const {
   getAllBrandsSchema,
   compareProductsSchema,
 } = require('../../validations/product.validation');
+const {
+  getProductReviewsSchema,
+  getSentimentAnalysisSchema,
+  getReviewStatsSchema,
+  getMostHelpfulReviewsSchema,
+} = require('../../validations/review.validation');
 
 const router = express.Router();
 
@@ -119,6 +126,50 @@ router.get(
   '/:id/price-history',
   validate(getPriceHistorySchema),
   productController.getProductPriceHistory.bind(productController)
+);
+
+/**
+ * @route   GET /api/v1/products/:id/reviews/sentiment
+ * @desc    Get sentiment analysis for product reviews
+ * @access  Public
+ */
+router.get(
+  '/:productId/reviews/sentiment',
+  validate(getSentimentAnalysisSchema),
+  reviewController.getProductSentimentAnalysis.bind(reviewController)
+);
+
+/**
+ * @route   GET /api/v1/products/:id/reviews/stats
+ * @desc    Get review statistics for a product
+ * @access  Public
+ */
+router.get(
+  '/:productId/reviews/stats',
+  validate(getReviewStatsSchema),
+  reviewController.getReviewStats.bind(reviewController)
+);
+
+/**
+ * @route   GET /api/v1/products/:id/reviews/helpful
+ * @desc    Get most helpful reviews for a product
+ * @access  Public
+ */
+router.get(
+  '/:productId/reviews/helpful',
+  validate(getMostHelpfulReviewsSchema),
+  reviewController.getMostHelpfulReviews.bind(reviewController)
+);
+
+/**
+ * @route   GET /api/v1/products/:id/reviews
+ * @desc    Get all reviews for a product
+ * @access  Public
+ */
+router.get(
+  '/:productId/reviews',
+  validate(getProductReviewsSchema),
+  reviewController.getProductReviews.bind(reviewController)
 );
 
 /**

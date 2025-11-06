@@ -7,6 +7,7 @@ const express = require('express');
 const authRoutes = require('./auth.routes');
 const productRoutes = require('./product.routes');
 const categoryRoutes = require('./category.routes');
+const reviewRoutes = require('./review.routes');
 
 const router = express.Router();
 
@@ -24,9 +25,9 @@ router.get('/health', (req, res) => {
 router.use('/auth', authRoutes);
 router.use('/products', productRoutes);
 router.use('/categories', categoryRoutes);
+router.use('/reviews', reviewRoutes);
 
 // TODO: Add more routes as they are created
 // router.use('/users', userRoutes);
-// router.use('/reviews', reviewRoutes);
 
 module.exports = router;
