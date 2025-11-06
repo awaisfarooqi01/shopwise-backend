@@ -516,8 +516,7 @@
 						"description": "Get trending products based on views and searches"
 					},
 					"response": []
-				},
-				{
+				},				{
 					"name": "2.7 Get Best Deals",
 					"request": {
 						"method": "GET",
@@ -535,6 +534,12 @@
 									"key": "min_discount",
 									"value": "20",
 									"description": "Minimum discount percentage"
+								},
+								{
+									"key": "category",
+									"value": "{{category_id}}",
+									"disabled": true,
+									"description": "Filter by category ID or name"
 								}
 							]
 						},
@@ -543,7 +548,27 @@
 					"response": []
 				},
 				{
-					"name": "2.8 Get Available Filters",
+					"name": "2.8 Get Product Price History",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/products/{{product_id}}/price-history?days=30",
+							"host": ["{{base_url}}"],
+							"path": ["products", "{{product_id}}", "price-history"],
+							"query": [
+								{
+									"key": "days",
+									"value": "30",
+									"description": "Number of days of history (max 365)"
+								}
+							]
+						},
+						"description": "Get price history for a product (Currently returns empty - will be implemented with SaleHistory integration)"
+					},
+					"response": []
+				},				{
+					"name": "2.9 Get Available Filters",
 					"request": {
 						"method": "GET",
 						"header": [],
@@ -554,16 +579,18 @@
 							"query": [
 								{
 									"key": "category",
-									"value": "{{category_id}}"
+									"value": "{{category_id}}",
+									"disabled": true,
+									"description": "Optional category ID to filter available options"
 								}
 							]
 						},
-						"description": "Get available filter options for product search"
+						"description": "Get available filter options for product search including brands, platforms, categories, price ranges, conditions, and availability options. When a category is provided, filters are scoped to that category."
 					},
 					"response": []
 				},
 				{
-					"name": "2.9 Get All Brands",
+					"name": "2.10 Get All Brands",
 					"request": {
 						"method": "GET",
 						"header": [],
@@ -584,7 +611,7 @@
 					"response": []
 				},
 				{
-					"name": "2.10 Compare Products",
+					"name": "2.11 Compare Products",
 					"request": {
 						"method": "POST",
 						"header": [
