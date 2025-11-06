@@ -107,6 +107,7 @@ const getErrorCode = (errorName) => {
     TooManyRequestsError: ERROR_CODES.TOO_MANY_REQUESTS,
     BadRequestError: ERROR_CODES.INVALID_INPUT,
     InternalServerError: ERROR_CODES.INTERNAL_SERVER_ERROR,
+    DatabaseError: ERROR_CODES.DATABASE_ERROR,
     CastError: ERROR_CODES.INVALID_OBJECT_ID,
     JsonWebTokenError: ERROR_CODES.INVALID_TOKEN,
     TokenExpiredError: ERROR_CODES.TOKEN_EXPIRED,

@@ -16,6 +16,7 @@ const {
   TooManyRequestsError,
   InternalServerError,
   BadRequestError,
+  DatabaseError,
 } = require('./custom-errors');
 
 // Export all errors
@@ -30,6 +31,7 @@ module.exports = {
   TooManyRequestsError,
   InternalServerError,
   BadRequestError,
+  DatabaseError,
   
   // Backward compatibility aliases
   APIError: AppError,
