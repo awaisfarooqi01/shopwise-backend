@@ -38,8 +38,7 @@ const userSchema = new mongoose.Schema(
       type: String,
       enum: ['en', 'ur', 'ps'],
       default: 'en',
-    },
-    preferences: {
+    },    preferences: {
       categories_of_interest: [
         {
           type: mongoose.Schema.Types.ObjectId,
@@ -59,6 +58,16 @@ const userSchema = new mongoose.Schema(
         whatsapp: {
           type: Boolean,
           default: false,
+        },
+      },
+      budget_range: {
+        min: {
+          type: Number,
+          min: 0,
+        },
+        max: {
+          type: Number,
+          min: 0,
         },
       },
     },
