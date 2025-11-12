@@ -9,6 +9,9 @@ const routes = require('./api/routes');
 const errorHandler = require('./api/middlewares/error-handler.middleware');
 const { logger } = require('./utils/logger');
 
+// Load all models (important for populate to work)
+require('./models');
+
 // Create Express app
 const app = express();
 
