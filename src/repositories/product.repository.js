@@ -658,6 +658,60 @@ class ProductRepository {
       );
     }
   }
+
+  /**
+   * Find products by platform
+   * @param {string} platformId - Platform ID
+   * @param {Object} options - Pagination and sort options
+   * @returns {Promise<Object>} Products and pagination info
+   */
+  async findByPlatform(platformId, options = {}) {
+    try {
+      const {
+        page = 1,
+        limit = 20,
+        sortBy = 'createdAt',
+        order = 'desc',
+      } = options;
+
+      const skip = (page - 1) * limit;
+      const sortOrder = order === 'asc' ? 1 : -1;
+
+      // Build query
+      const query = {
+        is_active: true,
+        platform_id: platformId,
+      };
+
+      // Execute query
+      const [products, totalCount] = await Promise.all([
+        Product.find(query)
+          .populate('platform_id', 'name logo_url')
+          .populate('category_id', 'name')
+          .populate('subcategory_id', 'name')
+          .sort({ [sortBy]: sortOrder })
+          .skip(skip)
+          .limit(limit)
+          .lean(),
+        Product.countDocuments(query),
+      ]);
+
+      return {
+        products,
+        pagination: {
+          page: parseInt(page),
+          limit: parseInt(limit),
+          total: totalCount,
+          pages: Math.ceil(totalCount / limit),
+        },
+      };
+    } catch (error) {
+      logger.error('Error finding products by platform:', error);
+      throw new DatabaseError(
+        'Error retrieving products by platform',
+        ERROR_CODES.DATABASE_ERROR
+      );    }
+  }
 }
 
-module.exports = ProductRepository;
+module.exports = new ProductRepository();

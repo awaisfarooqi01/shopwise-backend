@@ -156,6 +156,36 @@ class PlatformController {
       next(error);
     }
   }
+
+  /**
+   * Get products from a specific platform
+   * GET /api/v1/platforms/:id/products
+   */
+  async getPlatformProducts(req, res, next) {
+    try {
+      const { id } = req.params;
+      const options = {
+        page: req.query.page,
+        limit: req.query.limit,
+        sortBy: req.query.sortBy,
+        order: req.query.order,
+      };
+
+      const products = await this.platformService.getPlatformProducts(id, options);
+
+      logger.info(`Products retrieved for platform: ${id}`);
+
+      return successResponse(
+        res,
+        products,
+        'Platform products retrieved successfully',
+        200
+      );
+    } catch (error) {
+      logger.error('Error in getPlatformProducts controller:', error);
+      next(error);
+    }
+  }
 }
 
 module.exports = new PlatformController();

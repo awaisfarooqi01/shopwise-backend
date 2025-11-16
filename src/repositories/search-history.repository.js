@@ -66,13 +66,12 @@ class SearchHistoryRepository {
    * @param {string} query - Partial query
    * @param {number} limit - Number of suggestions
    * @returns {Promise<Array>} Search suggestions
-   */
-  async getSuggestions(userId, query, limit = 10) {
+   */  async getSuggestions(userId, query, limit = 10) {
     try {
       const suggestions = await SearchHistory.aggregate([
         {
           $match: {
-            user_id: mongoose.Types.ObjectId(userId),
+            user_id: new mongoose.Types.ObjectId(userId),
             query: new RegExp(query, 'i'),
           },
         },
@@ -195,12 +194,11 @@ class SearchHistoryRepository {
    * Get search analytics for a user
    * @param {string} userId - User ID
    * @returns {Promise<Object>} Search analytics
-   */
-  async getUserSearchAnalytics(userId) {
+   */  async getUserSearchAnalytics(userId) {
     try {
       const analytics = await SearchHistory.aggregate([
         {
-          $match: { user_id: mongoose.Types.ObjectId(userId) },
+          $match: { user_id: new mongoose.Types.ObjectId(userId) },
         },
         {
           $facet: {

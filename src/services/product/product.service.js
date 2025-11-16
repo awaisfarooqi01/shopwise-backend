@@ -3,14 +3,14 @@
  * Business logic for product operations
  */
 
-const ProductRepository = require('../../repositories/product.repository');
+const productRepository = require('../../repositories/product.repository');
 const { NotFoundError, ValidationError } = require('../../errors');
 const { ERROR_CODES } = require('../../constants/error-codes');
 const mongoose = require('mongoose');
 
 class ProductService {
   constructor() {
-    this.productRepository = new ProductRepository();
+    this.productRepository = productRepository;
   }
 
   /**

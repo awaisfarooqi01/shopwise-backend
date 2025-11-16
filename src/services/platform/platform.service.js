@@ -221,6 +221,37 @@ class PlatformService {
       throw error;
     }
   }
+
+  /**
+   * Get products from a specific platform
+   * @param {string} platformId - Platform ID
+   * @param {Object} options - Query options
+   * @returns {Promise<Object>} Products from platform
+   */
+  async getPlatformProducts(platformId, options = {}) {
+    try {
+      // Validate ObjectId
+      if (!mongoose.Types.ObjectId.isValid(platformId)) {
+        throw new ValidationError('Invalid platform ID', ERROR_CODES.INVALID_OBJECT_ID);
+      }
+
+      // Check if platform exists
+      const platform = await platformRepository.findById(platformId);
+      if (!platform) {
+        throw new NotFoundError('Platform not found', ERROR_CODES.PLATFORM_NOT_FOUND);
+      }
+
+      // Get products from this platform
+      const productRepository = require('../../repositories/product.repository');
+      const products = await productRepository.findByPlatform(platformId, options);
+
+      logger.info(`Retrieved ${products.products.length} products from platform: ${platformId}`);
+      return products;
+    } catch (error) {
+      logger.error('Error getting platform products:', error);
+      throw error;
+    }
+  }
 }
 
 module.exports = PlatformService;

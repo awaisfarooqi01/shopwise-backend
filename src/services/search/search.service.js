@@ -27,9 +27,7 @@ class SearchService {
         max_price,
         page = 1,
         limit = 20,
-      } = searchParams;
-
-      // Validate search query
+      } = searchParams;      // Validate search query
       if (!query || query.trim().length < 2) {
         throw new ValidationError(
           'Search query must be at least 2 characters',
@@ -38,17 +36,15 @@ class SearchService {
       }
 
       // Build search filters
-      const filters = {
-        search: query.trim(),
-      };
+      const filters = {};
 
       if (category) filters.category = category;
       if (brand) filters.brand = brand;
-      if (min_price) filters.min_price = parseFloat(min_price);
-      if (max_price) filters.max_price = parseFloat(max_price);
+      if (min_price) filters.minPrice = parseFloat(min_price);
+      if (max_price) filters.maxPrice = parseFloat(max_price);
 
-      // Search products
-      const results = await productRepository.search(filters, {
+      // Search products - pass query as first param, filters as second
+      const results = await productRepository.search(query.trim(), filters, {
         page: parseInt(page),
         limit: parseInt(limit),
       });

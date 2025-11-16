@@ -15,6 +15,7 @@ const {
   createPlatformSchema,
   updatePlatformSchema,
   deletePlatformSchema,
+  getPlatformProductsSchema,
 } = require('../../validations/platform.validation');
 
 /**
@@ -48,6 +49,17 @@ router.get(
   '/:id',
   validate(getPlatformByIdSchema),
   platformController.getPlatformById.bind(platformController)
+);
+
+/**
+ * @route   GET /api/v1/platforms/:id/products
+ * @desc    Get products from a specific platform
+ * @access  Public
+ */
+router.get(
+  '/:id/products',
+  validate(getPlatformProductsSchema),
+  platformController.getPlatformProducts.bind(platformController)
 );
 
 /**

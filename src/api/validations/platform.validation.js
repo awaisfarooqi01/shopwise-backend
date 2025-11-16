@@ -146,6 +146,34 @@ const deletePlatformSchema = Joi.object({
   }),
 });
 
+/**
+ * Validation schema for getting platform products
+ * GET /platforms/:id/products
+ */
+const getPlatformProductsSchema = Joi.object({
+  params: Joi.object({
+    id: Joi.string().pattern(/^[0-9a-fA-F]{24}$/).required().messages({
+      'string.pattern.base': 'Invalid platform ID format',
+      'any.required': 'Platform ID is required',
+    }),
+  }),
+  query: Joi.object({
+    page: Joi.number().integer().min(1).default(1).messages({
+      'number.min': 'Page must be at least 1',
+    }),
+    limit: Joi.number().integer().min(1).max(100).default(20).messages({
+      'number.min': 'Limit must be at least 1',
+      'number.max': 'Limit cannot exceed 100',
+    }),
+    sortBy: Joi.string().valid('createdAt', 'price', 'name', 'average_rating').default('createdAt').messages({
+      'any.only': 'Sort by must be one of: createdAt, price, name, average_rating',
+    }),
+    order: Joi.string().valid('asc', 'desc').default('desc').messages({
+      'any.only': 'Order must be either asc or desc',
+    }),
+  }),
+});
+
 module.exports = {
   getAllPlatformsSchema,
   getPlatformByIdSchema,
@@ -153,4 +181,5 @@ module.exports = {
   createPlatformSchema,
   updatePlatformSchema,
   deletePlatformSchema,
+  getPlatformProductsSchema,
 };
