@@ -15,12 +15,12 @@ class ProductController {
   /**
    * Get all products with filters
    * GET /api/v1/products
-   */
-  async getAllProducts(req, res, next) {
+   */  async getAllProducts(req, res, next) {
     try {
       const filters = {
         category: req.query.category,
         brand: req.query.brand,
+        brandId: req.query.brand_id,
         platform: req.query.platform,
         minPrice: req.query.min_price,
         maxPrice: req.query.max_price,
@@ -79,14 +79,14 @@ class ProductController {
   /**
    * Search products
    * GET /api/v1/products/search
-   */
-  async searchProducts(req, res, next) {
+   */  async searchProducts(req, res, next) {
     try {
       const searchQuery = req.query.q;
 
       const filters = {
         category: req.query.category,
         brand: req.query.brand,
+        brandId: req.query.brand_id,
         minPrice: req.query.min_price,
         maxPrice: req.query.max_price,
       };

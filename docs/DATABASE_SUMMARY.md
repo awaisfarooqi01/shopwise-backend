@@ -2,7 +2,7 @@
 
 ## ✅ What We've Created
 
-### 1. Mongoose Models (9 Collections)
+### 1. Mongoose Models (11 Collections)
 
 All models are created in `src/models/`:
 
@@ -10,6 +10,8 @@ All models are created in `src/models/`:
 |-------|------|-------------|
 | **Platform** | `platform.model.js` | E-commerce platforms (Daraz, PriceOye, etc.) |
 | **Category** | `category.model.js` | Hierarchical product categories |
+| **Brand** | `brand.model.js` | ✨ **NEW** - Canonical brand information for normalization |
+| **CategoryMapping** | `category-mapping.model.js` | ✨ **NEW** - Platform category to our category mappings |
 | **User** | `user.model.js` | User accounts with authentication |
 | **Product** | `product.model.js` | Product listings with pricing |
 | **Review** | `review.model.js` | Product reviews with sentiment analysis |
@@ -35,6 +37,8 @@ All seeders are in `src/database/seeders/`:
 |--------|------|---------|
 | **Platforms** | `platform.seeder.js` | 5 Pakistani e-commerce platforms |
 | **Categories** | `category.seeder.js` | 50+ hierarchical categories |
+| **Brands** | `brand.seeder.js` | ✨ **NEW** - 36 verified brands with aliases |
+| **Category Mappings** | `category-mapping.seeder.js` | ✨ **NEW** - 13 platform category mappings |
 | **Users** | `user.seeder.js` | 5 test users with preferences |
 | **Products** | `product.seeder.js` | 10+ sample products with real Pakistani prices |
 | **Reviews** | `review.seeder.js` | 100+ reviews with sentiment analysis |

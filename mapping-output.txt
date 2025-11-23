@@ -1,0 +1,15 @@
+﻿
+≡ƒöì Step 1: Finding Platform...
+Γ£à Found Platform: PriceOye (ID: 6919ddac3af87bff38a68140)
+
+≡ƒöì Step 2: Finding Categories...
+Γ£à Parent Category: Electronics (ID: 6919ddac3af87bff38a68158)
+Γ£à Subcategory: Mobile Phones (ID: 6919ddac3af87bff38a68167)
+
+≡ƒöì Step 3: Checking for existing mapping...
+ΓÜá∩╕Å  Mapping already exists!
+   Platform Category: Mobiles
+   Our Category: new ObjectId('6919ddac3af87bff38a68158')
+   Our Subcategory: new ObjectId('6919ddac3af87bff38a68167')
+   Confidence: 1
+   Type: manual

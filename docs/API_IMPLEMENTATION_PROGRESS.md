@@ -1,8 +1,8 @@
 # 🚀 ShopWise Backend - API Implementation Progress Report
 
-**Last Updated:** November 12, 2025  
-**Total APIs:** 60+  
-**Implemented:** 42/60+ (70%)  
+**Last Updated:** November 16, 2025  
+**Total APIs:** 91+  
+**Implemented:** 73/91+ (80%)  
 **In Progress:** 0  
 **Pending:** 18+
 
@@ -11,7 +11,7 @@
 ## 📊 Overall Progress
 
 ```
-███████████████████████████████████░░ 70%
+████████████████████████████████████░ 80%
 ```
 
 | Category | Total | Implemented | Pending | Progress |
@@ -20,6 +20,8 @@
 | **Product** | 11 | 11 | 0 | ✅ 100% |
 | **Category** | 4 | 4 | 0 | ✅ 100% |
 | **Review** | 6 | 6 | 0 | ✅ 100% |
+| **Brand** | 18 | 18 | 0 | ✅ 100% |
+| **Category Mapping** | 13 | 13 | 0 | ✅ 100% |
 | **Price & Tracking** | 4 | 0 | 4 | ⏳ 0% |
 | **User Profile** | 6 | 6 | 0 | ✅ 100% |
 | **Search** | 5 | 5 | 0 | ✅ 100% |
@@ -275,7 +277,256 @@
 
 ---
 
-## 5️⃣ Price History & Tracking APIs ⏳ (0/4 - 0%)
+## 5️⃣ Brand APIs ✅ (18/18 - 100%)
+
+### Public Brand Endpoints (9)
+
+- [x] **GET /brands** - Get all brands with pagination
+  - ✅ Service: `src/services/brand/brand.service.js`
+  - ✅ Controller: `src/api/controllers/brand.controller.js`
+  - ✅ Routes: `src/api/routes/v1/brand.routes.js`
+  - ✅ Validation: `src/api/validations/brand.validation.js`
+  - ✅ Tested: Yes (36 brands)
+
+- [x] **GET /brands/search** - Search brands by name
+  - ✅ Service: `src/services/brand/brand.service.js`
+  - ✅ Controller: `src/api/controllers/brand.controller.js`
+  - ✅ Routes: `src/api/routes/v1/brand.routes.js`
+  - ✅ Validation: `src/api/validations/brand.validation.js`
+  - ✅ Tested: Yes
+
+- [x] **GET /brands/top** - Get top brands by popularity/products
+  - ✅ Service: `src/services/brand/brand.service.js`
+  - ✅ Controller: `src/api/controllers/brand.controller.js`
+  - ✅ Routes: `src/api/routes/v1/brand.routes.js`
+  - ✅ Validation: `src/api/validations/brand.validation.js`
+  - ✅ Tested: Yes
+
+- [x] **GET /brands/statistics** - Get brand statistics
+  - ✅ Service: `src/services/brand/brand.service.js`
+  - ✅ Controller: `src/api/controllers/brand.controller.js`
+  - ✅ Routes: `src/api/routes/v1/brand.routes.js`
+  - ✅ Validation: `src/api/validations/brand.validation.js`
+  - ✅ Tested: Yes
+
+- [x] **GET /brands/:id** - Get brand by ID
+  - ✅ Service: `src/services/brand/brand.service.js`
+  - ✅ Controller: `src/api/controllers/brand.controller.js`
+  - ✅ Routes: `src/api/routes/v1/brand.routes.js`
+  - ✅ Validation: `src/api/validations/brand.validation.js`
+  - ✅ Tested: Ready for testing
+
+- [x] **GET /brands/country/:country** - Get brands by country
+  - ✅ Service: `src/services/brand/brand.service.js`
+  - ✅ Controller: `src/api/controllers/brand.controller.js`
+  - ✅ Routes: `src/api/routes/v1/brand.routes.js`
+  - ✅ Validation: `src/api/validations/brand.validation.js`
+  - ✅ Tested: Ready for testing
+
+- [x] **POST /brands/normalize** - Normalize single brand name
+  - ✅ Service: `src/services/brand/brand.service.js`
+  - ✅ Controller: `src/api/controllers/brand.controller.js`
+  - ✅ Routes: `src/api/routes/v1/brand.routes.js`
+  - ✅ Validation: `src/api/validations/brand.validation.js`
+  - ✅ Tested: Yes (85.7% confidence)
+
+- [x] **POST /brands/normalize/batch** - Batch normalize brand names
+  - ✅ Service: `src/services/brand/brand.service.js`
+  - ✅ Controller: `src/api/controllers/brand.controller.js`
+  - ✅ Routes: `src/api/routes/v1/brand.routes.js`
+  - ✅ Validation: `src/api/validations/brand.validation.js`
+  - ✅ Tested: Yes (4 brands processed)
+
+- [x] **GET /brands/normalize/statistics** - Get normalization statistics
+  - ✅ Service: `src/services/brand/brand.service.js`
+  - ✅ Controller: `src/api/controllers/brand.controller.js`
+  - ✅ Routes: `src/api/routes/v1/brand.routes.js`
+  - ✅ Validation: `src/api/validations/brand.validation.js`
+  - ✅ Tested: Ready for testing
+
+### Admin Brand Endpoints (9) - Require Authentication
+
+- [x] **POST /brands** - Create new brand
+  - ✅ Service: `src/services/brand/brand.service.js`
+  - ✅ Controller: `src/api/controllers/brand.controller.js`
+  - ✅ Routes: `src/api/routes/v1/brand.routes.js`
+  - ✅ Validation: `src/api/validations/brand.validation.js`
+  - ✅ Auth: authenticate + authorize('admin')
+  - ⏳ Tested: Requires admin token
+
+- [x] **PATCH /brands/:id** - Update brand
+  - ✅ Service: `src/services/brand/brand.service.js`
+  - ✅ Controller: `src/api/controllers/brand.controller.js`
+  - ✅ Routes: `src/api/routes/v1/brand.routes.js`
+  - ✅ Validation: `src/api/validations/brand.validation.js`
+  - ✅ Auth: authenticate + authorize('admin')
+  - ⏳ Tested: Requires admin token
+
+- [x] **DELETE /brands/:id** - Delete brand (soft delete)
+  - ✅ Service: `src/services/brand/brand.service.js`
+  - ✅ Controller: `src/api/controllers/brand.controller.js`
+  - ✅ Routes: `src/api/routes/v1/brand.routes.js`
+  - ✅ Validation: `src/api/validations/brand.validation.js`
+  - ✅ Auth: authenticate + authorize('admin')
+  - ⏳ Tested: Requires admin token
+
+- [x] **POST /brands/:id/aliases** - Add brand alias
+  - ✅ Service: `src/services/brand/brand.service.js`
+  - ✅ Controller: `src/api/controllers/brand.controller.js`
+  - ✅ Routes: `src/api/routes/v1/brand.routes.js`
+  - ✅ Validation: `src/api/validations/brand.validation.js`
+  - ✅ Auth: authenticate + authorize('admin')
+  - ⏳ Tested: Requires admin token
+
+- [x] **POST /brands/merge** - Merge duplicate brands
+  - ✅ Service: `src/services/brand/brand.service.js`
+  - ✅ Controller: `src/api/controllers/brand.controller.js`
+  - ✅ Routes: `src/api/routes/v1/brand.routes.js`
+  - ✅ Validation: `src/api/validations/brand.validation.js`
+  - ✅ Auth: authenticate + authorize('admin')
+  - ⏳ Tested: Requires admin token
+
+- [x] **POST /brands/learn** - Learn from manual correction
+  - ✅ Service: `src/services/brand/brand.service.js`
+  - ✅ Controller: `src/api/controllers/brand.controller.js`
+  - ✅ Routes: `src/api/routes/v1/brand.routes.js`
+  - ✅ Validation: `src/api/validations/brand.validation.js`
+  - ✅ Auth: authenticate + authorize('admin')
+  - ⏳ Tested: Requires admin token
+
+- [x] **GET /brands/review** - Get brands needing review
+  - ✅ Service: `src/services/brand/brand.service.js`
+  - ✅ Controller: `src/api/controllers/brand.controller.js`
+  - ✅ Routes: `src/api/routes/v1/brand.routes.js`
+  - ✅ Validation: `src/api/validations/brand.validation.js`
+  - ✅ Auth: authenticate + authorize('admin')
+  - ⏳ Tested: Requires admin token
+
+- [x] **GET /brands/review-queue** - Get brand review queue
+  - ✅ Service: `src/services/brand/brand.service.js`
+  - ✅ Controller: `src/api/controllers/brand.controller.js`
+  - ✅ Routes: `src/api/routes/v1/brand.routes.js`
+  - ✅ Validation: `src/api/validations/brand.validation.js`
+  - ✅ Auth: authenticate + authorize('admin')
+  - ⏳ Tested: Requires admin token
+
+- [x] **GET /brands/suggest-merges** - Suggest brand merges
+  - ✅ Service: `src/services/brand/brand.service.js`
+  - ✅ Controller: `src/api/controllers/brand.controller.js`
+  - ✅ Routes: `src/api/routes/v1/brand.routes.js`
+  - ✅ Validation: `src/api/validations/brand.validation.js`
+  - ✅ Auth: authenticate + authorize('admin')
+  - ⏳ Tested: Requires admin token
+
+---
+
+## 6️⃣ Category Mapping APIs ✅ (13/13 - 100%)
+
+### Public Category Mapping Endpoints (6)
+
+- [x] **GET /category-mappings** - Get all category mappings
+  - ✅ Service: `src/services/brand/brand.service.js`
+  - ✅ Controller: `src/api/controllers/category-mapping.controller.js`
+  - ✅ Routes: `src/api/routes/v1/category-mapping.routes.js`
+  - ✅ Validation: `src/api/validations/category-mapping.validation.js`
+  - ✅ Tested: Yes (13 mappings)
+
+- [x] **GET /category-mappings/statistics** - Get mapping statistics
+  - ✅ Service: `src/services/brand/brand.service.js`
+  - ✅ Controller: `src/api/controllers/category-mapping.controller.js`
+  - ✅ Routes: `src/api/routes/v1/category-mapping.routes.js`
+  - ✅ Validation: `src/api/validations/category-mapping.validation.js`
+  - ✅ Tested: Yes
+
+- [x] **GET /category-mappings/platform/:platformId** - Get platform mappings
+  - ✅ Service: `src/services/brand/brand.service.js`
+  - ✅ Controller: `src/api/controllers/category-mapping.controller.js`
+  - ✅ Routes: `src/api/routes/v1/category-mapping.routes.js`
+  - ✅ Validation: `src/api/validations/category-mapping.validation.js`
+  - ✅ Tested: Ready for testing
+
+- [x] **GET /category-mappings/:id** - Get mapping by ID
+  - ✅ Service: `src/services/brand/brand.service.js`
+  - ✅ Controller: `src/api/controllers/category-mapping.controller.js`
+  - ✅ Routes: `src/api/routes/v1/category-mapping.routes.js`
+  - ✅ Validation: `src/api/validations/category-mapping.validation.js`
+  - ✅ Tested: Ready for testing
+
+- [x] **POST /category-mappings/map** - Map platform category to our category
+  - ✅ Service: `src/services/brand/brand.service.js`
+  - ✅ Controller: `src/api/controllers/category-mapping.controller.js`
+  - ✅ Routes: `src/api/routes/v1/category-mapping.routes.js`
+  - ✅ Validation: `src/api/validations/category-mapping.validation.js`
+  - ✅ Tested: Yes
+
+- [x] **POST /category-mappings/map/batch** - Batch map categories
+  - ✅ Service: `src/services/brand/brand.service.js`
+  - ✅ Controller: `src/api/controllers/category-mapping.controller.js`
+  - ✅ Routes: `src/api/routes/v1/category-mapping.routes.js`
+  - ✅ Validation: `src/api/validations/category-mapping.validation.js`
+  - ✅ Tested: Ready for testing
+
+### Admin Category Mapping Endpoints (7) - Require Authentication
+
+- [x] **POST /category-mappings** - Create manual mapping
+  - ✅ Service: `src/services/brand/brand.service.js`
+  - ✅ Controller: `src/api/controllers/category-mapping.controller.js`
+  - ✅ Routes: `src/api/routes/v1/category-mapping.routes.js`
+  - ✅ Validation: `src/api/validations/category-mapping.validation.js`
+  - ✅ Auth: authenticate + authorize('admin')
+  - ⏳ Tested: Requires admin token
+
+- [x] **PATCH /category-mappings/:id** - Update mapping
+  - ✅ Service: `src/services/brand/brand.service.js`
+  - ✅ Controller: `src/api/controllers/category-mapping.controller.js`
+  - ✅ Routes: `src/api/routes/v1/category-mapping.routes.js`
+  - ✅ Validation: `src/api/validations/category-mapping.validation.js`
+  - ✅ Auth: authenticate + authorize('admin')
+  - ⏳ Tested: Requires admin token
+
+- [x] **DELETE /category-mappings/:id** - Delete mapping
+  - ✅ Service: `src/services/brand/brand.service.js`
+  - ✅ Controller: `src/api/controllers/category-mapping.controller.js`
+  - ✅ Routes: `src/api/routes/v1/category-mapping.routes.js`
+  - ✅ Validation: `src/api/validations/category-mapping.validation.js`
+  - ✅ Auth: authenticate + authorize('admin')
+  - ⏳ Tested: Requires admin token
+
+- [x] **POST /category-mappings/:id/verify** - Verify mapping accuracy
+  - ✅ Service: `src/services/brand/brand.service.js`
+  - ✅ Controller: `src/api/controllers/category-mapping.controller.js`
+  - ✅ Routes: `src/api/routes/v1/category-mapping.routes.js`
+  - ✅ Validation: `src/api/validations/category-mapping.validation.js`
+  - ✅ Auth: authenticate + authorize('admin')
+  - ⏳ Tested: Requires admin token
+
+- [x] **GET /category-mappings/unmapped/:platformId** - Get unmapped categories
+  - ✅ Service: `src/services/brand/brand.service.js`
+  - ✅ Controller: `src/api/controllers/category-mapping.controller.js`
+  - ✅ Routes: `src/api/routes/v1/category-mapping.routes.js`
+  - ✅ Validation: `src/api/validations/category-mapping.validation.js`
+  - ✅ Auth: authenticate + authorize('admin')
+  - ⏳ Tested: Requires admin token
+
+- [x] **GET /category-mappings/review** - Get mappings needing review
+  - ✅ Service: `src/services/brand/brand.service.js`
+  - ✅ Controller: `src/api/controllers/category-mapping.controller.js`
+  - ✅ Routes: `src/api/routes/v1/category-mapping.routes.js`
+  - ✅ Validation: `src/api/validations/category-mapping.validation.js`
+  - ✅ Auth: authenticate + authorize('admin')
+  - ⏳ Tested: Requires admin token
+
+- [x] **POST /category-mappings/learn** - Learn from manual correction
+  - ✅ Service: `src/services/brand/brand.service.js`
+  - ✅ Controller: `src/api/controllers/category-mapping.controller.js`
+  - ✅ Routes: `src/api/routes/v1/category-mapping.routes.js`
+  - ✅ Validation: `src/api/validations/category-mapping.validation.js`
+  - ✅ Auth: authenticate + authorize('admin')
+  - ⏳ Tested: Requires admin token
+
+---
+
+## 7️⃣ Price & Tracking APIs ⏳ (0/4 - 0%)
 
 - [ ] **GET /products/:id/price-history** - Get price history
   - ❌ Service: `src/services/price/price.service.js` (not created)
@@ -307,7 +558,7 @@
 
 ---
 
-## 6️⃣ User Profile APIs ✅ (6/6 - 100%)
+## 8️⃣ User Profile APIs ✅ (6/6 - 100%)
 
 - [x] **GET /users/profile** - Get user profile
   - ✅ Service: `src/services/user/user.service.js`
@@ -361,7 +612,7 @@
 
 ---
 
-## 7️⃣ Search APIs ✅ (5/5 - 100%)
+## 9️⃣ Search APIs ✅ (5/5 - 100%)
 
 - [x] **GET /search** - Global search
   - ✅ Service: `src/services/search/search.service.js`
@@ -471,7 +722,7 @@
 
 ---
 
-## 9️⃣ Platform APIs ✅ (6/6 - 100%)
+## 🔟 Platform APIs ✅ (6/6 - 100%)
 
 - [x] **GET /platforms** - Get all e-commerce platforms
   - ✅ Service: `src/services/platform/platform.service.js`

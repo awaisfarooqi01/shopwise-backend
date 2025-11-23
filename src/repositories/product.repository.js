@@ -62,6 +62,12 @@ class ProductRepository {
         query.brand = new RegExp(filters.brand, 'i');
       }
 
+      if (filters.brandId) {
+        if (mongoose.Types.ObjectId.isValid(filters.brandId)) {
+          query.brand_id = filters.brandId;
+        }
+      }
+
       if (filters.platform) {
         query.platform_name = filters.platform;
       }
@@ -150,6 +156,12 @@ class ProductRepository {
 
       if (filters.brand) {
         query.brand = new RegExp(filters.brand, 'i');
+      }
+
+      if (filters.brandId) {
+        if (mongoose.Types.ObjectId.isValid(filters.brandId)) {
+          query.brand_id = filters.brandId;
+        }
       }
 
       if (filters.minPrice || filters.maxPrice) {
