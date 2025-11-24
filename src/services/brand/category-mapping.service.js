@@ -3,7 +3,7 @@
  * Smart category mapping with multiple strategies
  */
 
-const CategoryMappingRepository = require('../../repositories/category-mapping.repository');
+const categoryMappingRepository = require('../../repositories/category-mapping.repository');
 const CategoryRepository = require('../../repositories/category.repository');
 const { ValidationError, NotFoundError } = require('../../errors');
 const { ERROR_CODES } = require('../../constants/error-codes');
@@ -12,8 +12,10 @@ const mongoose = require('mongoose');
 
 class CategoryMappingService {
   constructor() {
-    this.mappingRepository = CategoryMappingRepository;
-    this.categoryRepository = CategoryRepository;
+    // categoryMappingRepository is already an instance (singleton)
+    this.mappingRepository = categoryMappingRepository;
+    // CategoryRepository is a class, so we need to instantiate it
+    this.categoryRepository = new CategoryRepository();
     
     // Confidence thresholds
     this.EXACT_MATCH_CONFIDENCE = 1.0;
@@ -112,50 +114,61 @@ class CategoryMappingService {
           needs_review: !existingMapping.is_verified,
           original_category: platformCategory,
           mapping_id: existingMapping._id
-        };
-      }// Step 2: Try to find matching category
-      const match = await this._findMatchingCategory(platformCategory);
+        };      }
 
-      if (match && match.confidence >= minConfidence) {
-        // Auto-create mapping if confidence is high enough
-        if (autoCreate && match.confidence >= this.AUTO_CREATE_THRESHOLD) {
-          const newMapping = await this.mappingRepository.create({
-            platform_id: platformId,
-            platform_category: platformCategory,
-            platform_category_path: platformCategoryPath,
-            our_category_id: match.category_id,
-            our_subcategory_id: match.subcategory_id,
-            mapping_type: 'automatic',
-            confidence: match.confidence,
-            is_verified: false,
-            usage_count: 1
-          });
+      // Step 2: Try to find matching category (only if autoCreate is enabled)
+      if (autoCreate) {
+        const match = await this._findMatchingCategory(platformCategory);
 
-          logger.info(`Auto-created mapping: "${platformCategory}" → "${match.category_name}"`);
+        if (match && match.confidence >= minConfidence) {
+          // Auto-create mapping if confidence is high enough
+          if (match.confidence >= this.AUTO_CREATE_THRESHOLD) {
+            const newMapping = await this.mappingRepository.create({
+              platform_id: platformId,
+              platform_category: platformCategory,
+              platform_category_path: platformCategoryPath,
+              our_category_id: match.category_id,
+              our_subcategory_id: match.subcategory_id,
+              mapping_type: 'automatic',
+              confidence: match.confidence,
+              is_verified: false,
+              usage_count: 1
+            });
 
+            logger.info(`Auto-created mapping: "${platformCategory}" → "${match.category_name}"`);
+
+            return {
+              category_id: match.category_id,
+              subcategory_id: match.subcategory_id,
+              confidence: match.confidence,
+              source: 'auto_created',
+              needs_review: false,
+              original_category: platformCategory,
+              mapping_id: newMapping._id
+            };
+          }
+
+          // Suggest the match but don't use it
           return {
-            category_id: match.category_id,
-            subcategory_id: match.subcategory_id,
+            category_id: null,
+            subcategory_id: null,
             confidence: match.confidence,
-            source: 'auto_created',
-            needs_review: false,
+            source: 'inferred',
+            needs_review: true,
             original_category: platformCategory,
-            mapping_id: newMapping._id
+            suggested: true,
+            suggestion: {
+              category_id: match.category_id,
+              category_name: match.category_name,
+              subcategory_id: match.subcategory_id,
+              subcategory_name: match.subcategory_name,
+              confidence: match.confidence
+            }
           };
         }
-
-        return {
-          category_id: match.category_id,
-          subcategory_id: match.subcategory_id,
-          confidence: match.confidence,
-          source: 'inferred',
-          needs_review: match.confidence < this.AUTO_CREATE_THRESHOLD,
-          original_category: platformCategory,
-          suggested: true
-        };
       }
 
-      // Step 3: No match found
+      // Step 3: No match found or autoCreate disabled
       return {
         category_id: null,
         subcategory_id: null,
