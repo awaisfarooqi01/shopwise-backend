@@ -5,6 +5,14 @@
 
 const express = require('express');
 const authRoutes = require('./auth.routes');
+const productRoutes = require('./product.routes');
+const categoryRoutes = require('./category.routes');
+const reviewRoutes = require('./review.routes');
+const userRoutes = require('./user.routes');
+const searchRoutes = require('./search.routes');
+const platformRoutes = require('./platform.routes');
+const brandRoutes = require('./brand.routes');
+const categoryMappingRoutes = require('./category-mapping.routes');
 
 const router = express.Router();
 
@@ -20,11 +28,13 @@ router.get('/health', (req, res) => {
 
 // Mount routes
 router.use('/auth', authRoutes);
-
-// TODO: Add more routes as they are created
-// router.use('/products', productRoutes);
-// router.use('/users', userRoutes);
-// router.use('/categories', categoryRoutes);
-// router.use('/reviews', reviewRoutes);
+router.use('/products', productRoutes);
+router.use('/categories', categoryRoutes);
+router.use('/reviews', reviewRoutes);
+router.use('/users', userRoutes);
+router.use('/search', searchRoutes);
+router.use('/platforms', platformRoutes);
+router.use('/brands', brandRoutes);
+router.use('/category-mappings', categoryMappingRoutes);
 
 module.exports = router;

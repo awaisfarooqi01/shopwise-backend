@@ -1,0 +1,1074 @@
+[{
+  "_id": {
+    "$oid": "6919ddac3af87bff38a68158"
+  },
+  "name": "Electronics",
+  "parent_category_id": null,
+  "level": 0,
+  "path": [],
+  "icon": "📱",
+  "is_active": true,
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-11-16T14:20:28.871Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-16T14:20:28.871Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6919ddac3af87bff38a68159"
+  },
+  "name": "Fashion",
+  "parent_category_id": null,
+  "level": 0,
+  "path": [],
+  "icon": "👗",
+  "is_active": true,
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-11-16T14:20:28.872Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-16T14:20:28.872Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6919ddac3af87bff38a6815a"
+  },
+  "name": "Home & Living",
+  "parent_category_id": null,
+  "level": 0,
+  "path": [],
+  "icon": "🏠",
+  "is_active": true,
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-11-16T14:20:28.872Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-16T14:20:28.872Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6919ddac3af87bff38a6815b"
+  },
+  "name": "Beauty & Health",
+  "parent_category_id": null,
+  "level": 0,
+  "path": [],
+  "icon": "💄",
+  "is_active": true,
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-11-16T14:20:28.872Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-16T14:20:28.872Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6919ddac3af87bff38a6815c"
+  },
+  "name": "Sports & Outdoors",
+  "parent_category_id": null,
+  "level": 0,
+  "path": [],
+  "icon": "⚽",
+  "is_active": true,
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-11-16T14:20:28.873Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-16T14:20:28.873Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6919ddac3af87bff38a6815d"
+  },
+  "name": "Books & Media",
+  "parent_category_id": null,
+  "level": 0,
+  "path": [],
+  "icon": "📚",
+  "is_active": true,
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-11-16T14:20:28.873Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-16T14:20:28.873Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6919ddac3af87bff38a68167"
+  },
+  "name": "Mobile Phones",
+  "parent_category_id": {
+    "$oid": "6919ddac3af87bff38a68158"
+  },
+  "level": 1,
+  "path": [
+    {
+      "$oid": "6919ddac3af87bff38a68158"
+    }
+  ],
+  "is_active": true,
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-11-16T14:20:28.943Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-16T14:20:28.943Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6919ddac3af87bff38a68168"
+  },
+  "name": "Laptops",
+  "parent_category_id": {
+    "$oid": "6919ddac3af87bff38a68158"
+  },
+  "level": 1,
+  "path": [
+    {
+      "$oid": "6919ddac3af87bff38a68158"
+    }
+  ],
+  "is_active": true,
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-11-16T14:20:28.943Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-16T14:20:28.943Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6919ddac3af87bff38a68169"
+  },
+  "name": "Tablets",
+  "parent_category_id": {
+    "$oid": "6919ddac3af87bff38a68158"
+  },
+  "level": 1,
+  "path": [
+    {
+      "$oid": "6919ddac3af87bff38a68158"
+    }
+  ],
+  "is_active": true,
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-11-16T14:20:28.943Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-16T14:20:28.943Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6919ddac3af87bff38a6816a"
+  },
+  "name": "Smart Watches",
+  "parent_category_id": {
+    "$oid": "6919ddac3af87bff38a68158"
+  },
+  "level": 1,
+  "path": [
+    {
+      "$oid": "6919ddac3af87bff38a68158"
+    }
+  ],
+  "is_active": true,
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-11-16T14:20:28.943Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-16T14:20:28.943Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6919ddac3af87bff38a6816b"
+  },
+  "name": "Headphones",
+  "parent_category_id": {
+    "$oid": "6919ddac3af87bff38a68158"
+  },
+  "level": 1,
+  "path": [
+    {
+      "$oid": "6919ddac3af87bff38a68158"
+    }
+  ],
+  "is_active": true,
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-11-16T14:20:28.943Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-16T14:20:28.943Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6919ddac3af87bff38a6816c"
+  },
+  "name": "Cameras",
+  "parent_category_id": {
+    "$oid": "6919ddac3af87bff38a68158"
+  },
+  "level": 1,
+  "path": [
+    {
+      "$oid": "6919ddac3af87bff38a68158"
+    }
+  ],
+  "is_active": true,
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-11-16T14:20:28.943Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-16T14:20:28.943Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6919ddac3af87bff38a6816d"
+  },
+  "name": "Gaming Consoles",
+  "parent_category_id": {
+    "$oid": "6919ddac3af87bff38a68158"
+  },
+  "level": 1,
+  "path": [
+    {
+      "$oid": "6919ddac3af87bff38a68158"
+    }
+  ],
+  "is_active": true,
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-11-16T14:20:28.943Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-16T14:20:28.943Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6919ddac3af87bff38a6816e"
+  },
+  "name": "Smart TVs",
+  "parent_category_id": {
+    "$oid": "6919ddac3af87bff38a68158"
+  },
+  "level": 1,
+  "path": [
+    {
+      "$oid": "6919ddac3af87bff38a68158"
+    }
+  ],
+  "is_active": true,
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-11-16T14:20:28.943Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-16T14:20:28.943Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6919ddac3af87bff38a6816f"
+  },
+  "name": "Power Banks",
+  "parent_category_id": {
+    "$oid": "6919ddac3af87bff38a68158"
+  },
+  "level": 1,
+  "path": [
+    {
+      "$oid": "6919ddac3af87bff38a68158"
+    }
+  ],
+  "is_active": true,
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-11-16T14:20:28.944Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-16T14:20:28.944Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6919ddac3af87bff38a68170"
+  },
+  "name": "Accessories",
+  "parent_category_id": {
+    "$oid": "6919ddac3af87bff38a68158"
+  },
+  "level": 1,
+  "path": [
+    {
+      "$oid": "6919ddac3af87bff38a68158"
+    }
+  ],
+  "is_active": true,
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-11-16T14:20:28.945Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-16T14:20:28.945Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6919ddac3af87bff38a68171"
+  },
+  "name": "Men's Clothing",
+  "parent_category_id": {
+    "$oid": "6919ddac3af87bff38a68159"
+  },
+  "level": 1,
+  "path": [
+    {
+      "$oid": "6919ddac3af87bff38a68159"
+    }
+  ],
+  "is_active": true,
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-11-16T14:20:28.946Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-16T14:20:28.946Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6919ddac3af87bff38a68172"
+  },
+  "name": "Women's Clothing",
+  "parent_category_id": {
+    "$oid": "6919ddac3af87bff38a68159"
+  },
+  "level": 1,
+  "path": [
+    {
+      "$oid": "6919ddac3af87bff38a68159"
+    }
+  ],
+  "is_active": true,
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-11-16T14:20:28.946Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-16T14:20:28.946Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6919ddac3af87bff38a68173"
+  },
+  "name": "Kids' Clothing",
+  "parent_category_id": {
+    "$oid": "6919ddac3af87bff38a68159"
+  },
+  "level": 1,
+  "path": [
+    {
+      "$oid": "6919ddac3af87bff38a68159"
+    }
+  ],
+  "is_active": true,
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-11-16T14:20:28.947Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-16T14:20:28.947Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6919ddac3af87bff38a68174"
+  },
+  "name": "Shoes",
+  "parent_category_id": {
+    "$oid": "6919ddac3af87bff38a68159"
+  },
+  "level": 1,
+  "path": [
+    {
+      "$oid": "6919ddac3af87bff38a68159"
+    }
+  ],
+  "is_active": true,
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-11-16T14:20:28.947Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-16T14:20:28.947Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6919ddac3af87bff38a68175"
+  },
+  "name": "Bags",
+  "parent_category_id": {
+    "$oid": "6919ddac3af87bff38a68159"
+  },
+  "level": 1,
+  "path": [
+    {
+      "$oid": "6919ddac3af87bff38a68159"
+    }
+  ],
+  "is_active": true,
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-11-16T14:20:28.947Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-16T14:20:28.947Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6919ddac3af87bff38a68176"
+  },
+  "name": "Watches",
+  "parent_category_id": {
+    "$oid": "6919ddac3af87bff38a68159"
+  },
+  "level": 1,
+  "path": [
+    {
+      "$oid": "6919ddac3af87bff38a68159"
+    }
+  ],
+  "is_active": true,
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-11-16T14:20:28.948Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-16T14:20:28.948Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6919ddac3af87bff38a68177"
+  },
+  "name": "Jewelry",
+  "parent_category_id": {
+    "$oid": "6919ddac3af87bff38a68159"
+  },
+  "level": 1,
+  "path": [
+    {
+      "$oid": "6919ddac3af87bff38a68159"
+    }
+  ],
+  "is_active": true,
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-11-16T14:20:28.948Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-16T14:20:28.948Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6919ddac3af87bff38a68178"
+  },
+  "name": "Sunglasses",
+  "parent_category_id": {
+    "$oid": "6919ddac3af87bff38a68159"
+  },
+  "level": 1,
+  "path": [
+    {
+      "$oid": "6919ddac3af87bff38a68159"
+    }
+  ],
+  "is_active": true,
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-11-16T14:20:28.948Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-16T14:20:28.948Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6919ddac3af87bff38a68179"
+  },
+  "name": "Furniture",
+  "parent_category_id": {
+    "$oid": "6919ddac3af87bff38a6815a"
+  },
+  "level": 1,
+  "path": [
+    {
+      "$oid": "6919ddac3af87bff38a6815a"
+    }
+  ],
+  "is_active": true,
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-11-16T14:20:28.948Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-16T14:20:28.948Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6919ddac3af87bff38a6817a"
+  },
+  "name": "Kitchen & Dining",
+  "parent_category_id": {
+    "$oid": "6919ddac3af87bff38a6815a"
+  },
+  "level": 1,
+  "path": [
+    {
+      "$oid": "6919ddac3af87bff38a6815a"
+    }
+  ],
+  "is_active": true,
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-11-16T14:20:28.949Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-16T14:20:28.949Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6919ddac3af87bff38a6817b"
+  },
+  "name": "Home Decor",
+  "parent_category_id": {
+    "$oid": "6919ddac3af87bff38a6815a"
+  },
+  "level": 1,
+  "path": [
+    {
+      "$oid": "6919ddac3af87bff38a6815a"
+    }
+  ],
+  "is_active": true,
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-11-16T14:20:28.949Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-16T14:20:28.949Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6919ddac3af87bff38a6817c"
+  },
+  "name": "Bedding",
+  "parent_category_id": {
+    "$oid": "6919ddac3af87bff38a6815a"
+  },
+  "level": 1,
+  "path": [
+    {
+      "$oid": "6919ddac3af87bff38a6815a"
+    }
+  ],
+  "is_active": true,
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-11-16T14:20:28.949Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-16T14:20:28.949Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6919ddac3af87bff38a6817d"
+  },
+  "name": "Storage",
+  "parent_category_id": {
+    "$oid": "6919ddac3af87bff38a6815a"
+  },
+  "level": 1,
+  "path": [
+    {
+      "$oid": "6919ddac3af87bff38a6815a"
+    }
+  ],
+  "is_active": true,
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-11-16T14:20:28.949Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-16T14:20:28.949Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6919ddac3af87bff38a6817e"
+  },
+  "name": "Lighting",
+  "parent_category_id": {
+    "$oid": "6919ddac3af87bff38a6815a"
+  },
+  "level": 1,
+  "path": [
+    {
+      "$oid": "6919ddac3af87bff38a6815a"
+    }
+  ],
+  "is_active": true,
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-11-16T14:20:28.949Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-16T14:20:28.949Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6919ddac3af87bff38a6817f"
+  },
+  "name": "Garden",
+  "parent_category_id": {
+    "$oid": "6919ddac3af87bff38a6815a"
+  },
+  "level": 1,
+  "path": [
+    {
+      "$oid": "6919ddac3af87bff38a6815a"
+    }
+  ],
+  "is_active": true,
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-11-16T14:20:28.949Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-16T14:20:28.949Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6919ddac3af87bff38a68180"
+  },
+  "name": "Skincare",
+  "parent_category_id": {
+    "$oid": "6919ddac3af87bff38a6815b"
+  },
+  "level": 1,
+  "path": [
+    {
+      "$oid": "6919ddac3af87bff38a6815b"
+    }
+  ],
+  "is_active": true,
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-11-16T14:20:28.949Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-16T14:20:28.949Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6919ddac3af87bff38a68181"
+  },
+  "name": "Makeup",
+  "parent_category_id": {
+    "$oid": "6919ddac3af87bff38a6815b"
+  },
+  "level": 1,
+  "path": [
+    {
+      "$oid": "6919ddac3af87bff38a6815b"
+    }
+  ],
+  "is_active": true,
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-11-16T14:20:28.949Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-16T14:20:28.949Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6919ddac3af87bff38a68182"
+  },
+  "name": "Fragrances",
+  "parent_category_id": {
+    "$oid": "6919ddac3af87bff38a6815b"
+  },
+  "level": 1,
+  "path": [
+    {
+      "$oid": "6919ddac3af87bff38a6815b"
+    }
+  ],
+  "is_active": true,
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-11-16T14:20:28.950Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-16T14:20:28.950Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6919ddac3af87bff38a68183"
+  },
+  "name": "Hair Care",
+  "parent_category_id": {
+    "$oid": "6919ddac3af87bff38a6815b"
+  },
+  "level": 1,
+  "path": [
+    {
+      "$oid": "6919ddac3af87bff38a6815b"
+    }
+  ],
+  "is_active": true,
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-11-16T14:20:28.950Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-16T14:20:28.950Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6919ddac3af87bff38a68184"
+  },
+  "name": "Personal Care",
+  "parent_category_id": {
+    "$oid": "6919ddac3af87bff38a6815b"
+  },
+  "level": 1,
+  "path": [
+    {
+      "$oid": "6919ddac3af87bff38a6815b"
+    }
+  ],
+  "is_active": true,
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-11-16T14:20:28.950Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-16T14:20:28.950Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6919ddac3af87bff38a68185"
+  },
+  "name": "Vitamins & Supplements",
+  "parent_category_id": {
+    "$oid": "6919ddac3af87bff38a6815b"
+  },
+  "level": 1,
+  "path": [
+    {
+      "$oid": "6919ddac3af87bff38a6815b"
+    }
+  ],
+  "is_active": true,
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-11-16T14:20:28.950Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-16T14:20:28.950Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6919ddac3af87bff38a68186"
+  },
+  "name": "Exercise & Fitness",
+  "parent_category_id": {
+    "$oid": "6919ddac3af87bff38a6815c"
+  },
+  "level": 1,
+  "path": [
+    {
+      "$oid": "6919ddac3af87bff38a6815c"
+    }
+  ],
+  "is_active": true,
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-11-16T14:20:28.950Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-16T14:20:28.950Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6919ddac3af87bff38a68187"
+  },
+  "name": "Cricket",
+  "parent_category_id": {
+    "$oid": "6919ddac3af87bff38a6815c"
+  },
+  "level": 1,
+  "path": [
+    {
+      "$oid": "6919ddac3af87bff38a6815c"
+    }
+  ],
+  "is_active": true,
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-11-16T14:20:28.950Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-16T14:20:28.950Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6919ddac3af87bff38a68188"
+  },
+  "name": "Football",
+  "parent_category_id": {
+    "$oid": "6919ddac3af87bff38a6815c"
+  },
+  "level": 1,
+  "path": [
+    {
+      "$oid": "6919ddac3af87bff38a6815c"
+    }
+  ],
+  "is_active": true,
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-11-16T14:20:28.950Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-16T14:20:28.950Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6919ddac3af87bff38a68189"
+  },
+  "name": "Cycling",
+  "parent_category_id": {
+    "$oid": "6919ddac3af87bff38a6815c"
+  },
+  "level": 1,
+  "path": [
+    {
+      "$oid": "6919ddac3af87bff38a6815c"
+    }
+  ],
+  "is_active": true,
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-11-16T14:20:28.950Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-16T14:20:28.950Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6919ddac3af87bff38a6818a"
+  },
+  "name": "Camping",
+  "parent_category_id": {
+    "$oid": "6919ddac3af87bff38a6815c"
+  },
+  "level": 1,
+  "path": [
+    {
+      "$oid": "6919ddac3af87bff38a6815c"
+    }
+  ],
+  "is_active": true,
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-11-16T14:20:28.950Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-16T14:20:28.950Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6919ddac3af87bff38a6818b"
+  },
+  "name": "Outdoor Clothing",
+  "parent_category_id": {
+    "$oid": "6919ddac3af87bff38a6815c"
+  },
+  "level": 1,
+  "path": [
+    {
+      "$oid": "6919ddac3af87bff38a6815c"
+    }
+  ],
+  "is_active": true,
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-11-16T14:20:28.951Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-16T14:20:28.951Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6919ddac3af87bff38a6818c"
+  },
+  "name": "Books",
+  "parent_category_id": {
+    "$oid": "6919ddac3af87bff38a6815d"
+  },
+  "level": 1,
+  "path": [
+    {
+      "$oid": "6919ddac3af87bff38a6815d"
+    }
+  ],
+  "is_active": true,
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-11-16T14:20:28.951Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-16T14:20:28.951Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6919ddac3af87bff38a6818d"
+  },
+  "name": "eBooks",
+  "parent_category_id": {
+    "$oid": "6919ddac3af87bff38a6815d"
+  },
+  "level": 1,
+  "path": [
+    {
+      "$oid": "6919ddac3af87bff38a6815d"
+    }
+  ],
+  "is_active": true,
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-11-16T14:20:28.951Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-16T14:20:28.951Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6919ddac3af87bff38a6818e"
+  },
+  "name": "Audiobooks",
+  "parent_category_id": {
+    "$oid": "6919ddac3af87bff38a6815d"
+  },
+  "level": 1,
+  "path": [
+    {
+      "$oid": "6919ddac3af87bff38a6815d"
+    }
+  ],
+  "is_active": true,
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-11-16T14:20:28.951Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-16T14:20:28.951Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6919ddac3af87bff38a6818f"
+  },
+  "name": "Movies",
+  "parent_category_id": {
+    "$oid": "6919ddac3af87bff38a6815d"
+  },
+  "level": 1,
+  "path": [
+    {
+      "$oid": "6919ddac3af87bff38a6815d"
+    }
+  ],
+  "is_active": true,
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-11-16T14:20:28.951Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-16T14:20:28.951Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6919ddac3af87bff38a68190"
+  },
+  "name": "Music",
+  "parent_category_id": {
+    "$oid": "6919ddac3af87bff38a6815d"
+  },
+  "level": 1,
+  "path": [
+    {
+      "$oid": "6919ddac3af87bff38a6815d"
+    }
+  ],
+  "is_active": true,
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-11-16T14:20:28.951Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-16T14:20:28.951Z"
+  }
+}]

@@ -5,6 +5,8 @@
 
 const { seedPlatforms } = require('./platform.seeder');
 const { seedCategories } = require('./category.seeder');
+const { seedBrands } = require('./brand.seeder');
+const { seedCategoryMappings } = require('./category-mapping.seeder');
 const { seedUsers } = require('./user.seeder');
 const { seedProducts } = require('./product.seeder');
 const { seedReviews } = require('./review.seeder');
@@ -26,14 +28,22 @@ const seedAll = async () => {
     const { rootCategories, subcategories } = await seedCategories();
     const allCategories = [...rootCategories, ...subcategories];
 
-    // 3. Seed users (depends on categories for interests)
+    // 3. Seed brands (no dependencies)
+    const brands = await seedBrands();
+
+    // 4. Seed category mappings (depends on platforms and categories)
+    const categoryMappings = await seedCategoryMappings();
+
+    // 5. Seed users (depends on categories for interests)
     const users = await seedUsers(allCategories);
 
-    // 4. Seed products (depends on platforms and categories)
+    // 6. Seed products (depends on platforms, categories, and brands)
     const products = await seedProducts(platforms, allCategories);
 
-    // 5. Seed reviews (depends on products)
-    const reviews = await seedReviews(products);    // 6. Seed sale history (depends on products)
+    // 7. Seed reviews (depends on products)
+    const reviews = await seedReviews(products);
+
+    // 8. Seed sale history (depends on products)
     const saleHistory = await seedSaleHistory(products);
 
     logger.info('=====================================');
@@ -42,6 +52,8 @@ const seedAll = async () => {
     logger.info('📊 Seeding Summary:');
     logger.info(`   Platforms: ${platforms.length}`);
     logger.info(`   Categories: ${allCategories.length}`);
+    logger.info(`   Brands: ${brands.length}`);
+    logger.info(`   Category Mappings: ${categoryMappings.length}`);
     logger.info(`   Users: ${users.length}`);
     logger.info(`   Products: ${products.length}`);
     logger.info(`   Reviews: ${reviews.length}`);
@@ -51,6 +63,8 @@ const seedAll = async () => {
     return {
       platforms,
       categories: allCategories,
+      brands,
+      categoryMappings,
       users,
       products,
       reviews,
@@ -61,6 +75,7 @@ const seedAll = async () => {
     throw error;
   }
 };
+
 
 /**
  * Clear all collections
@@ -88,6 +103,8 @@ module.exports = {
   clearAll,
   seedPlatforms,
   seedCategories,
+  seedBrands,
+  seedCategoryMappings,
   seedUsers,
   seedProducts,
   seedReviews,

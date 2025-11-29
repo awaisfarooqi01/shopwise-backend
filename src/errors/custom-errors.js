@@ -74,6 +74,13 @@ class BadRequestError extends AppError {
   }
 }
 
+class DatabaseError extends AppError {
+  constructor(message = 'Database operation failed', code = ERROR_CODES.DATABASE_ERROR) {
+    super(message, 500, code);
+    this.name = 'DatabaseError';
+  }
+}
+
 module.exports = {
   AppError,
   ValidationError,
@@ -84,4 +91,5 @@ module.exports = {
   TooManyRequestsError,
   InternalServerError,
   BadRequestError,
+  DatabaseError,
 };
