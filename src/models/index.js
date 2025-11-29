@@ -5,6 +5,8 @@
 
 const Platform = require('./platform.model');
 const Category = require('./category.model');
+const Brand = require('./brand.model');
+const CategoryMapping = require('./category-mapping.model');
 const User = require('./user.model');
 const Product = require('./product.model');
 const Review = require('./review.model');
@@ -16,6 +18,8 @@ const Notification = require('./notification.model');
 module.exports = {
   Platform,
   Category,
+  Brand,
+  CategoryMapping,
   User,
   Product,
   Review,

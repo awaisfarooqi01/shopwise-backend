@@ -10,11 +10,13 @@ const productSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Platform',
       required: [true, 'Platform ID is required'],
-    },
-    name: {
+    },    name: {
       type: String,
       required: [true, 'Product name is required'],
       trim: true,
+    },    brand_id: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Brand',
     },
     brand: {
       type: String,
@@ -124,10 +126,56 @@ const productSchema = new mongoose.Schema(
       type: Number,
       default: 0,
       min: 0,
-    },
-    delivery_time: {
+    },    delivery_time: {
       type: String,
       trim: true,
+    },
+    platform_metadata: {
+      original_category: {
+        type: String,
+        trim: true,
+      },
+      original_category_path: {
+        type: String,
+        trim: true,
+      },
+      original_brand: {
+        type: String,
+        trim: true,
+      },
+      original_subcategory: {
+        type: String,
+        trim: true,
+      },
+    },
+    mapping_metadata: {
+      category_confidence: {
+        type: Number,
+        min: 0,
+        max: 1,
+      },
+      brand_confidence: {
+        type: Number,
+        min: 0,
+        max: 1,
+      },
+      category_source: {
+        type: String,
+        enum: ['manual', 'auto', 'rule', 'fuzzy', 'database_verified'],
+      },
+      brand_source: {
+        type: String,
+        enum: [
+          'exact_match',
+          'case_insensitive',
+          'fuzzy_match',
+          'auto_created',
+        ],
+      },
+      needs_review: {
+        type: Boolean,
+        default: false,
+      },
     },
     is_active: {
       type: Boolean,
@@ -142,10 +190,21 @@ const productSchema = new mongoose.Schema(
 
 // Indexes
 productSchema.index({ platform_id: 1 });
+productSchema.index({ brand_id: 1 });
 productSchema.index({ category_id: 1 });
 productSchema.index({ name: 'text', brand: 'text', description: 'text' });
 productSchema.index({ price: 1 });
 productSchema.index({ createdAt: -1 });
 productSchema.index({ average_rating: -1 });
+productSchema.index({ 'mapping_metadata.needs_review': 1 });
+productSchema.index({ brand_id: 1, category_id: 1 }); // For brand + category filters
+
+// Virtuals
+productSchema.virtual('brandInfo', {
+  ref: 'Brand',
+  localField: 'brand_id',
+  foreignField: '_id',
+  justOne: true,
+});
 
 module.exports = mongoose.model('Product', productSchema);

@@ -6,12 +6,10 @@
 const mongoose = require('mongoose');
 
 const saleHistorySchema = new mongoose.Schema(
-  {
-    product_id: {
+  {    product_id: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Product',
       required: [true, 'Product ID is required'],
-      index: true,
     },
     price: {
       type: Number,

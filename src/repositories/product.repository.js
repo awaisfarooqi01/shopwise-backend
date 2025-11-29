@@ -1,0 +1,729 @@
+/**
+ * Product Repository
+ * Handles database operations for products
+ */
+
+const mongoose = require('mongoose');
+const Product = require('../models/product.model');
+const { DatabaseError } = require('../errors');
+const { ERROR_CODES } = require('../constants/error-codes');
+const { logger } = require('../utils/logger');
+
+class ProductRepository {
+  /**
+   * Find product by ID
+   * @param {string} productId - Product ID
+   * @returns {Promise<Object>} Product object
+   */
+  async findById(productId) {
+    try {
+      return await Product.findById(productId)
+        .populate('platform_id', 'name logo base_url')
+        .populate('category_id', 'name icon')
+        .populate('subcategory_id', 'name');
+    } catch (error) {
+      logger.error('Error finding product by ID:', error);
+      throw new DatabaseError(
+        'Error retrieving product',
+        ERROR_CODES.DATABASE_ERROR
+      );
+    }
+  }
+
+  /**
+   * Find all products with filters and pagination
+   * @param {Object} filters - Filter criteria
+   * @param {Object} options - Pagination and sort options
+   * @returns {Promise<Object>} Products and pagination info
+   */
+  async findAll(filters = {}, options = {}) {
+    try {
+      const {
+        page = 1,
+        limit = 20,
+        sortBy = 'createdAt',
+        order = 'desc',
+      } = options;
+
+      const skip = (page - 1) * limit;
+      const sortOrder = order === 'asc' ? 1 : -1;      // Build query
+      const query = { is_active: true };      // Apply filters
+      if (filters.category) {
+        // Only add category filter if it's a valid ObjectId
+        if (mongoose.Types.ObjectId.isValid(filters.category)) {
+          query.category_id = filters.category;
+        } else {
+          // If category is a name, search by category_name instead
+          query.category_name = new RegExp(filters.category, 'i');
+        }
+      }
+
+      if (filters.brand) {
+        query.brand = new RegExp(filters.brand, 'i');
+      }
+
+      if (filters.brandId) {
+        if (mongoose.Types.ObjectId.isValid(filters.brandId)) {
+          query.brand_id = filters.brandId;
+        }
+      }
+
+      if (filters.platform) {
+        query.platform_name = filters.platform;
+      }
+
+      if (filters.minPrice || filters.maxPrice) {
+        query.price = {};
+        if (filters.minPrice) query.price.$gte = Number(filters.minPrice);
+        if (filters.maxPrice) query.price.$lte = Number(filters.maxPrice);
+      }
+
+      if (filters.availability) {
+        query.availability = filters.availability;
+      }
+
+      if (filters.condition) {
+        query.condition = filters.condition;
+      }
+
+      if (filters.ratingMin) {
+        query.average_rating = { $gte: Number(filters.ratingMin) };
+      }
+
+      // Execute query
+      const [products, totalCount] = await Promise.all([
+        Product.find(query)
+          .populate('platform_id', 'name logo')
+          .populate('category_id', 'name')
+          .populate('subcategory_id', 'name')
+          .sort({ [sortBy]: sortOrder })
+          .skip(skip)
+          .limit(limit)
+          .lean(),
+        Product.countDocuments(query),
+      ]);
+
+      return {
+        products,
+        pagination: {
+          currentPage: page,
+          totalPages: Math.ceil(totalCount / limit),
+          totalItems: totalCount,
+          itemsPerPage: limit,
+          hasNext: page < Math.ceil(totalCount / limit),
+          hasPrev: page > 1,
+        },
+      };
+    } catch (error) {
+      logger.error('Error finding products:', error);
+      throw new DatabaseError(
+        'Error retrieving products',
+        ERROR_CODES.DATABASE_ERROR
+      );
+    }
+  }
+  /**
+   * Search products by text
+   * @param {string} searchQuery - Search text
+   * @param {Object} filters - Additional filters
+   * @param {Object} options - Pagination options
+   * @returns {Promise<Object>} Search results
+   */
+  async search(searchQuery, filters = {}, options = {}) {
+    try {
+      const {
+        page = 1,
+        limit = 20,
+        sortBy = 'relevance',
+      } = options;
+
+      const skip = (page - 1) * limit;
+
+      // Build query
+      const query = {
+        is_active: true,
+        $text: { $search: searchQuery },
+      };      // Apply additional filters
+      if (filters.category) {
+        // Only add category filter if it's a valid ObjectId
+        if (mongoose.Types.ObjectId.isValid(filters.category)) {
+          query.category_id = filters.category;
+        } else {
+          // If category is a name, search by category_name instead
+          query.category_name = new RegExp(filters.category, 'i');
+        }
+      }
+
+      if (filters.brand) {
+        query.brand = new RegExp(filters.brand, 'i');
+      }
+
+      if (filters.brandId) {
+        if (mongoose.Types.ObjectId.isValid(filters.brandId)) {
+          query.brand_id = filters.brandId;
+        }
+      }
+
+      if (filters.minPrice || filters.maxPrice) {
+        query.price = {};
+        if (filters.minPrice) query.price.$gte = Number(filters.minPrice);
+        if (filters.maxPrice) query.price.$lte = Number(filters.maxPrice);
+      }
+
+      // Build sort
+      const sort = sortBy === 'relevance' 
+        ? { score: { $meta: 'textScore' } }
+        : { [sortBy]: -1 };
+
+      // Add text score for relevance sorting
+      const projection = sortBy === 'relevance'
+        ? { score: { $meta: 'textScore' } }
+        : {};
+
+      const [products, totalCount] = await Promise.all([
+        Product.find(query, projection)
+          .populate('platform_id', 'name logo')
+          .populate('category_id', 'name')
+          .sort(sort)
+          .skip(skip)
+          .limit(limit)
+          .lean(),
+        Product.countDocuments(query),
+      ]);
+
+      return {
+        query: searchQuery,
+        resultsCount: totalCount,
+        products,
+        pagination: {
+          currentPage: page,
+          totalPages: Math.ceil(totalCount / limit),
+          totalItems: totalCount,
+          itemsPerPage: limit,
+          hasNext: page < Math.ceil(totalCount / limit),
+          hasPrev: page > 1,
+        },
+      };
+    } catch (error) {
+      logger.error('Error searching products:', error);
+      throw new DatabaseError(
+        'Error searching products',
+        ERROR_CODES.DATABASE_ERROR
+      );
+    }
+  }
+
+  /**
+   * Find similar products
+   * @param {string} productId - Product ID
+   * @param {number} limit - Number of similar products
+   * @returns {Promise<Array>} Similar products
+   */
+  async findSimilar(productId, limit = 10) {
+    try {
+      const product = await Product.findById(productId);
+      if (!product) return [];
+
+      // Find products in same category/subcategory with similar price range
+      const priceRange = product.price * 0.2; // 20% price range
+
+      return await Product.find({
+        _id: { $ne: productId },
+        is_active: true,
+        $or: [
+          { category_id: product.category_id },
+          { subcategory_id: product.subcategory_id },
+        ],
+        price: {
+          $gte: product.price - priceRange,
+          $lte: product.price + priceRange,
+        },
+      })
+        .populate('platform_id', 'name logo')
+        .sort({ average_rating: -1 })
+        .limit(limit)
+        .lean();
+    } catch (error) {
+      logger.error('Error finding similar products:', error);
+      throw new DatabaseError(
+        'Error finding similar products',
+        ERROR_CODES.DATABASE_ERROR
+      );
+    }
+  }
+
+  /**
+   * Find featured products
+   * @param {Object} filters - Filter criteria
+   * @param {number} limit - Number of products
+   * @returns {Promise<Array>} Featured products
+   */  async findFeatured(filters = {}, limit = 10) {
+    try {
+      const query = { is_active: true };      if (filters.category) {
+        // Only add category filter if it's a valid ObjectId
+        if (mongoose.Types.ObjectId.isValid(filters.category)) {
+          query.category_id = filters.category;
+        } else {
+          // If category is a name, search by category_name instead
+          query.category_name = new RegExp(filters.category, 'i');
+        }
+      }
+
+      // Featured products: high rating, many reviews, good discount
+      return await Product.find(query)
+        .where('average_rating').gte(4.0)
+        .where('review_count').gte(10)
+        .populate('platform_id', 'name logo')
+        .populate('category_id', 'name')
+        .sort({ sale_percentage: -1, average_rating: -1 })
+        .limit(limit)
+        .lean();
+    } catch (error) {
+      logger.error('Error finding featured products:', error);
+      throw new DatabaseError(
+        'Error finding featured products',
+        ERROR_CODES.DATABASE_ERROR
+      );
+    }
+  }
+
+  /**
+   * Find trending products
+   * @param {Object} filters - Filter criteria
+   * @param {number} limit - Number of products
+   * @returns {Promise<Array>} Trending products
+   */  async findTrending(filters = {}, limit = 20) {
+    try {
+      const query = { is_active: true };      if (filters.category) {
+        // Only add category filter if it's a valid ObjectId
+        if (mongoose.Types.ObjectId.isValid(filters.category)) {
+          query.category_id = filters.category;
+        } else {
+          // If category is a name, search by category_name instead
+          query.category_name = new RegExp(filters.category, 'i');
+        }
+      }
+
+      // Get recently updated products with high ratings
+      const sevenDaysAgo = new Date();
+      sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+
+      return await Product.find(query)
+        .where('updatedAt').gte(sevenDaysAgo)
+        .where('average_rating').gte(4.0)
+        .populate('platform_id', 'name logo')
+        .populate('category_id', 'name')
+        .sort({ review_count: -1, average_rating: -1 })
+        .limit(limit)
+        .lean();
+    } catch (error) {
+      logger.error('Error finding trending products:', error);
+      throw new DatabaseError(
+        'Error finding trending products',
+        ERROR_CODES.DATABASE_ERROR
+      );
+    }
+  }
+
+  /**
+   * Find best deals (products with highest discounts)
+   * @param {Object} filters - Filter criteria
+   * @param {number} limit - Number of products
+   * @returns {Promise<Array>} Best deal products
+   */
+  async findDeals(filters = {}, limit = 20) {
+    try {
+      const query = { 
+        is_active: true,
+        sale_percentage: { $gt: 0 }, // Must have a discount
+      };
+
+      if (filters.category) {
+        // Only add category filter if it's a valid ObjectId
+        if (mongoose.Types.ObjectId.isValid(filters.category)) {
+          query.category_id = filters.category;
+        } else {
+          // If category is a name, search by category_name instead
+          query.category_name = new RegExp(filters.category, 'i');
+        }
+      }
+
+      if (filters.minDiscount) {
+        query.sale_percentage.$gte = Number(filters.minDiscount);
+      }
+
+      // Find products with best discounts and good ratings
+      return await Product.find(query)
+        .where('average_rating').gte(3.5) // Only include reasonably rated products
+        .populate('platform_id', 'name logo')
+        .populate('category_id', 'name')
+        .sort({ sale_percentage: -1, average_rating: -1 }) // Best discount first
+        .limit(limit)
+        .lean();
+    } catch (error) {
+      logger.error('Error finding deals:', error);
+      throw new DatabaseError(
+        'Error finding deals',
+        ERROR_CODES.DATABASE_ERROR
+      );
+    }
+  }
+
+  /**
+   * Get products by category
+   * @param {string} categoryId - Category ID
+   * @param {Object} filters - Additional filters
+   * @param {Object} options - Pagination options
+   * @returns {Promise<Object>} Products and pagination
+   */
+  async findByCategory(categoryId, filters = {}, options = {}) {
+    try {
+      const {
+        page = 1,
+        limit = 20,
+        sortBy = 'createdAt',
+        order = 'desc',
+      } = options;
+
+      const skip = (page - 1) * limit;
+      const sortOrder = order === 'asc' ? 1 : -1;
+
+      const query = {
+        is_active: true,
+        category_id: categoryId,
+      };
+
+      // Apply additional filters
+      if (filters.brand) {
+        query.brand = new RegExp(filters.brand, 'i');
+      }
+
+      if (filters.minPrice || filters.maxPrice) {
+        query.price = {};
+        if (filters.minPrice) query.price.$gte = Number(filters.minPrice);
+        if (filters.maxPrice) query.price.$lte = Number(filters.maxPrice);
+      }
+
+      const [products, totalCount] = await Promise.all([
+        Product.find(query)
+          .populate('platform_id', 'name logo')
+          .sort({ [sortBy]: sortOrder })
+          .skip(skip)
+          .limit(limit)
+          .lean(),
+        Product.countDocuments(query),
+      ]);
+
+      return {
+        products,
+        pagination: {
+          currentPage: page,
+          totalPages: Math.ceil(totalCount / limit),
+          totalItems: totalCount,
+          itemsPerPage: limit,
+          hasNext: page < Math.ceil(totalCount / limit),
+          hasPrev: page > 1,
+        },
+      };
+    } catch (error) {
+      logger.error('Error finding products by category:', error);
+      throw new DatabaseError(
+        'Error retrieving category products',
+        ERROR_CODES.DATABASE_ERROR
+      );
+    }
+  }  /**
+   * Get product price history
+   * @param {string} productId - Product ID
+   * @param {number} days - Number of days of history (not yet implemented)
+   * @returns {Promise<Array>} Price history
+   */
+  async getPriceHistory(productId /* , days = 30 */) {
+    try {
+      // TODO: Implement when SaleHistory model integration is ready
+      // For now, return empty array with productId to avoid unused param warning
+      logger.info(`Price history requested for product: ${productId}`);
+      return [];
+    } catch (error) {
+      logger.error('Error getting price history:', error);
+      throw new DatabaseError(
+        'Error retrieving price history',
+        ERROR_CODES.DATABASE_ERROR
+      );
+    }
+  }
+
+  /**
+   * Get available filter options
+   * @param {string} categoryId - Optional category ID to filter
+   * @returns {Promise<Object>} Available filter options
+   */
+  async getAvailableFilters(categoryId = null) {
+    try {
+      const query = { is_active: true };
+      if (categoryId) {
+        query.category_id = categoryId;
+      }
+
+      // Get distinct values for various filter options
+      const [brands, platforms, categories, priceRange, conditions, availabilityOptions] = await Promise.all([
+        // Get unique brands
+        Product.distinct('brand', query),
+        
+        // Get unique platforms with their info
+        Product.find(query)
+          .distinct('platform_id')
+          .then(ids => Product.populate(ids.map(id => ({ platform_id: id })), {
+            path: 'platform_id',
+            select: 'name logo'
+          }))
+          .then(populated => populated.map(p => p.platform_id).filter(Boolean)),
+        
+        // Get categories (if not filtering by category)
+        categoryId ? Promise.resolve([]) : Product.find(query)
+          .distinct('category_id')
+          .then(ids => Product.populate(ids.map(id => ({ category_id: id })), {
+            path: 'category_id',
+            select: 'name icon'
+          }))
+          .then(populated => populated.map(c => c.category_id).filter(Boolean)),
+        
+        // Get price range
+        Product.aggregate([
+          { $match: query },
+          {
+            $group: {
+              _id: null,
+              minPrice: { $min: '$price' },
+              maxPrice: { $max: '$price' },
+              avgPrice: { $avg: '$price' }
+            }
+          }
+        ]),
+        
+        // Get unique conditions
+        Product.distinct('condition', query),
+        
+        // Get unique availability statuses
+        Product.distinct('availability', query)
+      ]);
+
+      return {
+        brands: brands.filter(Boolean).sort(),
+        platforms: platforms,
+        categories: categories,
+        priceRange: priceRange[0] || { minPrice: 0, maxPrice: 0, avgPrice: 0 },
+        conditions: conditions.filter(Boolean),
+        availability: availabilityOptions.filter(Boolean),
+        ratingRange: { min: 0, max: 5 }
+      };
+    } catch (error) {
+      logger.error('Error getting available filters:', error);
+      throw new DatabaseError(
+        'Error retrieving available filters',
+        ERROR_CODES.DATABASE_ERROR
+      );
+    }
+  }
+  /**
+   * Get all brands with product counts
+   * @param {string} categoryId - Optional category ID to filter
+   * @returns {Promise<Array>} List of brands with product counts
+   */
+  async getBrands(categoryId = null) {
+    try {
+      const matchQuery = { is_active: true };
+      if (categoryId) {
+        matchQuery.category_id = mongoose.Types.ObjectId(categoryId);
+      }
+
+      const brands = await Product.aggregate([
+        { $match: matchQuery },
+        {
+          $group: {
+            _id: '$brand',
+            productCount: { $sum: 1 },
+            avgPrice: { $avg: '$price' },
+            minPrice: { $min: '$price' },
+            maxPrice: { $max: '$price' },
+            avgRating: { $avg: '$average_rating' }
+          }
+        },
+        {
+          $match: {
+            _id: { $nin: [null, ''] } // Filter out null or empty brands
+          }
+        },
+        {
+          $project: {
+            _id: 0,
+            name: '$_id',
+            productCount: 1,
+            priceRange: {
+              min: { $round: ['$minPrice', 0] },
+              max: { $round: ['$maxPrice', 0] },
+              avg: { $round: ['$avgPrice', 0] }
+            },
+            avgRating: { $round: ['$avgRating', 1] }
+          }
+        },
+        { $sort: { productCount: -1, name: 1 } }
+      ]);
+
+      return brands;
+    } catch (error) {
+      logger.error('Error getting brands:', error);
+      throw new DatabaseError(
+        'Error retrieving brands',
+        ERROR_CODES.DATABASE_ERROR
+      );
+    }
+  }
+
+  /**
+   * Compare multiple products
+   * @param {Array<string>} productIds - Array of product IDs to compare
+   * @returns {Promise<Array>} Array of products with comparison data
+   */
+  async compareProducts(productIds) {
+    try {
+      const products = await Product.find({
+        _id: { $in: productIds },
+        is_active: true
+      })
+        .populate('platform_id', 'name logo base_url trust_score')
+        .populate('category_id', 'name icon')
+        .populate('subcategory_id', 'name')
+        .lean();
+
+      // Return products in the same order as requested
+      return productIds.map(id => 
+        products.find(p => p._id.toString() === id.toString())
+      ).filter(Boolean); // Filter out any null/undefined entries
+    } catch (error) {
+      logger.error('Error comparing products:', error);
+      throw new DatabaseError(
+        'Error comparing products',
+        ERROR_CODES.DATABASE_ERROR
+      );
+    }
+  }
+
+  /**
+   * Create new product
+   * @param {Object} productData - Product data
+   * @returns {Promise<Object>} Created product
+   */
+  async create(productData) {
+    try {
+      const product = await Product.create(productData);
+      return product.toObject();
+    } catch (error) {
+      logger.error('Error creating product:', error);
+      throw new DatabaseError(
+        'Error creating product',
+        ERROR_CODES.DATABASE_ERROR
+      );
+    }
+  }
+
+  /**
+   * Update product
+   * @param {string} productId - Product ID
+   * @param {Object} updateData - Update data
+   * @returns {Promise<Object>} Updated product
+   */
+  async update(productId, updateData) {
+    try {
+      const product = await Product.findByIdAndUpdate(
+        productId,
+        updateData,
+        { new: true, runValidators: true }
+      );
+      return product;
+    } catch (error) {
+      logger.error('Error updating product:', error);
+      throw new DatabaseError(
+        'Error updating product',
+        ERROR_CODES.DATABASE_ERROR
+      );
+    }
+  }
+
+  /**
+   * Delete product (soft delete)
+   * @param {string} productId - Product ID
+   * @returns {Promise<Object>} Deleted product
+   */
+  async delete(productId) {
+    try {
+      return await Product.findByIdAndUpdate(
+        productId,
+        { is_active: false },
+        { new: true }
+      );
+    } catch (error) {
+      logger.error('Error deleting product:', error);
+      throw new DatabaseError(
+        'Error deleting product',
+        ERROR_CODES.DATABASE_ERROR
+      );
+    }
+  }
+
+  /**
+   * Find products by platform
+   * @param {string} platformId - Platform ID
+   * @param {Object} options - Pagination and sort options
+   * @returns {Promise<Object>} Products and pagination info
+   */
+  async findByPlatform(platformId, options = {}) {
+    try {
+      const {
+        page = 1,
+        limit = 20,
+        sortBy = 'createdAt',
+        order = 'desc',
+      } = options;
+
+      const skip = (page - 1) * limit;
+      const sortOrder = order === 'asc' ? 1 : -1;
+
+      // Build query
+      const query = {
+        is_active: true,
+        platform_id: platformId,
+      };
+
+      // Execute query
+      const [products, totalCount] = await Promise.all([
+        Product.find(query)
+          .populate('platform_id', 'name logo_url')
+          .populate('category_id', 'name')
+          .populate('subcategory_id', 'name')
+          .sort({ [sortBy]: sortOrder })
+          .skip(skip)
+          .limit(limit)
+          .lean(),
+        Product.countDocuments(query),
+      ]);
+
+      return {
+        products,
+        pagination: {
+          page: parseInt(page),
+          limit: parseInt(limit),
+          total: totalCount,
+          pages: Math.ceil(totalCount / limit),
+        },
+      };
+    } catch (error) {
+      logger.error('Error finding products by platform:', error);
+      throw new DatabaseError(
+        'Error retrieving products by platform',
+        ERROR_CODES.DATABASE_ERROR
+      );    }
+  }
+}
+
+module.exports = new ProductRepository();

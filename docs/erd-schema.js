@@ -11,6 +11,224 @@
 
 const ERD_SCHEMA = {
   /**
+   * Brands Collection
+   * ✨ NEW: Canonical brand information for product normalization
+   */
+  brands: {
+    collectionName: 'brands',
+    description: 'Stores canonical brand information for product normalization across platforms',
+    fields: {
+      _id: {
+        type: 'ObjectId',
+        primary: true,
+        nullable: false,
+        description: 'Unique identifier for the brand'
+      },
+      name: {
+        type: 'String',
+        nullable: false,
+        unique: true,
+        indexed: true,
+        description: 'Official brand name'
+      },
+      normalized_name: {
+        type: 'String',
+        nullable: false,
+        indexed: true,
+        description: 'Lowercase normalized brand name for matching'
+      },
+      aliases: {
+        type: 'Array',
+        items: 'String',
+        nullable: true,
+        indexed: true,
+        description: 'Alternative brand names and spellings'
+      },
+      logo_url: {
+        type: 'String',
+        nullable: true,
+        description: 'Brand logo URL'
+      },
+      website: {
+        type: 'String',
+        nullable: true,
+        description: 'Official brand website'
+      },
+      country: {
+        type: 'String',
+        nullable: true,
+        indexed: true,
+        description: 'Country of origin'
+      },
+      description: {
+        type: 'String',
+        nullable: true,
+        description: 'Brand description'
+      },
+      is_verified: {
+        type: 'Boolean',
+        default: false,
+        indexed: true,
+        description: 'Whether brand is verified'
+      },
+      product_count: {
+        type: 'Int32',
+        default: 0,
+        indexed: true,
+        description: 'Number of products using this brand'
+      },
+      popularity_score: {
+        type: 'Int32',
+        default: 0,
+        indexed: true,
+        description: 'Brand popularity score'
+      },
+      is_active: {
+        type: 'Boolean',
+        default: true,
+        indexed: true,
+        description: 'Whether brand is active'
+      },
+      createdAt: {
+        type: 'Date',
+        nullable: false,
+        description: 'Record creation timestamp'
+      },
+      updatedAt: {
+        type: 'Date',
+        nullable: false,
+        description: 'Record last update timestamp'
+      }
+    },
+    indexes: [
+      { field: 'name', type: 'text' },
+      { field: 'normalized_name', type: 'ascending' },
+      { field: 'aliases', type: 'ascending' },
+      { field: 'product_count', type: 'descending' },
+      { field: 'popularity_score', type: 'descending' },
+      { field: ['is_verified', 'is_active'], type: 'compound' }
+    ],
+    relationships: {
+      products: {
+        type: 'one-to-many',
+        foreignKey: 'brand_id',
+        description: 'Products using this brand'
+      }
+    }
+  },
+
+  /**
+   * Category Mappings Collection
+   * ✨ NEW: Maps platform-specific categories to our unified category system
+   */
+  category_mappings: {
+    collectionName: 'category_mappings',
+    description: 'Maps platform-specific categories to unified category system',
+    fields: {
+      _id: {
+        type: 'ObjectId',
+        primary: true,
+        nullable: false,
+        description: 'Unique identifier for the mapping'
+      },
+      platform_id: {
+        type: 'ObjectId',
+        nullable: false,
+        reference: 'platforms',
+        indexed: true,
+        description: 'Reference to the e-commerce platform'
+      },
+      platform_category: {
+        type: 'String',
+        nullable: false,
+        indexed: true,
+        description: 'Original category name from platform'
+      },
+      platform_category_path: {
+        type: 'String',
+        nullable: true,
+        description: 'Full category path from platform (e.g., Electronics > Mobiles)'
+      },
+      our_category_id: {
+        type: 'ObjectId',
+        nullable: false,
+        reference: 'categories',
+        indexed: true,
+        description: 'Reference to our unified main category'
+      },
+      our_subcategory_id: {
+        type: 'ObjectId',
+        nullable: true,
+        reference: 'categories',
+        indexed: true,
+        description: 'Reference to our unified subcategory'
+      },
+      mapping_type: {
+        type: 'String',
+        enum: ['manual', 'automatic', 'ml_suggested'],
+        default: 'manual',
+        indexed: true,
+        description: 'How the mapping was created'
+      },
+      confidence: {
+        type: 'Double',
+        default: 1.0,
+        description: 'Mapping confidence score (0-1)'
+      },
+      is_verified: {
+        type: 'Boolean',
+        default: false,
+        indexed: true,
+        description: 'Whether mapping is verified by admin'
+      },
+      usage_count: {
+        type: 'Int32',
+        default: 0,
+        description: 'Number of products using this mapping'
+      },
+      is_active: {
+        type: 'Boolean',
+        default: true,
+        indexed: true,
+        description: 'Whether mapping is active'
+      },
+      createdAt: {
+        type: 'Date',
+        nullable: false,
+        description: 'Record creation timestamp'
+      },
+      updatedAt: {
+        type: 'Date',
+        nullable: false,
+        description: 'Record last update timestamp'
+      }
+    },
+    indexes: [
+      { field: ['platform_id', 'platform_category'], type: 'compound', unique: true },
+      { field: 'our_category_id', type: 'ascending' },
+      { field: 'mapping_type', type: 'ascending' },
+      { field: ['is_verified', 'is_active'], type: 'compound' }
+    ],
+    relationships: {
+      platform: {
+        type: 'many-to-one',
+        foreignKey: 'platform_id',
+        description: 'The platform this mapping belongs to'
+      },
+      category: {
+        type: 'many-to-one',
+        foreignKey: 'our_category_id',
+        description: 'The unified category this maps to'
+      },
+      subcategory: {
+        type: 'many-to-one',
+        foreignKey: 'our_subcategory_id',
+        description: 'The unified subcategory this maps to'
+      }
+    }
+  },
+
+  /**
    * Products Collection
    * Main collection storing product information from various e-commerce platforms
    */
@@ -29,8 +247,7 @@ const ERD_SCHEMA = {
         nullable: false,
         reference: 'platforms',
         description: 'Reference to the e-commerce platform'
-      },
-      name: {
+      },      name: {
         type: 'String',
         nullable: false,
         indexed: true,
@@ -40,7 +257,14 @@ const ERD_SCHEMA = {
         type: 'String',
         nullable: true,
         indexed: true,
-        description: 'Product brand/manufacturer'
+        description: 'Product brand/manufacturer (text field)'
+      },
+      brand_id: {
+        type: 'ObjectId',
+        nullable: true,
+        reference: 'brands',
+        indexed: true,
+        description: '✨ NEW: Reference to normalized brand'
       },
       category_id: {
         type: 'ObjectId',
@@ -915,9 +1139,9 @@ const ERD_SCHEMA = {
  * Database Statistics
  */
 const DATABASE_STATS = {
-  totalCollections: 9,
+  totalCollections: 11,
   coreCollections: 7, // From original ERD
-  additionalCollections: 2, // alerts + notifications
+  additionalCollections: 4, // alerts + notifications + brands + category_mappings
   estimatedDocuments: {
     products: '100,000+',
     sale_history: '1,000,000+',
@@ -927,7 +1151,9 @@ const DATABASE_STATS = {
     platforms: '5-10',
     categories: '100-500',
     alerts: '50,000+',
-    notifications: '500,000+'
+    notifications: '500,000+',
+    brands: '1,000+',
+    category_mappings: '10,000+'
   }
 };
 
@@ -946,7 +1172,8 @@ const RELATIONSHIPS = {
     'users -> alerts',
     'users -> notifications',
     'products -> alerts',
-    'alerts -> notifications'
+    'alerts -> notifications',
+    'brands -> products'
   ],
   manyToOne: [
     'products -> platforms',
@@ -957,7 +1184,10 @@ const RELATIONSHIPS = {
     'search_history -> products',
     'alerts -> users',
     'alerts -> products',
-    'notifications -> users'
+    'notifications -> users',
+    'category_mappings -> platforms',
+    'category_mappings -> categories',
+    'category_mappings -> categories (subcategory)'
   ]
 };
 
