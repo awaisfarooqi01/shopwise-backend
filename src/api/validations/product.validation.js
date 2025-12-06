@@ -58,12 +58,32 @@ const searchProductsSchema = Joi.object({
       }),
     page: Joi.number().integer().min(1).default(1),
     limit: Joi.number().integer().min(1).max(100).default(20),
-    category: Joi.string().pattern(/^[0-9a-fA-F]{24}$/),
+    category: Joi.string().trim().max(100),
     brand: Joi.string().trim().max(100),
     brand_id: Joi.string().pattern(/^[0-9a-fA-F]{24}$/),
+    platform: Joi.string().trim().max(100),
     min_price: Joi.number().min(0),
     max_price: Joi.number().min(0),
-    sort_by: Joi.string().valid('relevance', 'price', 'average_rating').default('relevance'),
+    availability: Joi.string().valid('in_stock', 'out_of_stock', 'limited', 'pre_order'),
+    condition: Joi.string().valid('new', 'used', 'refurbished'),
+    rating_min: Joi.number().min(0).max(5),
+    sort_by: Joi.string().valid(
+      'relevance',
+      'price',
+      'rating',
+      'average_rating',
+      'createdAt',
+      'newest',
+      'discount',
+      'popularity'
+    ).default('relevance'),
+    order: Joi.string().valid('asc', 'desc').default('desc'),
+  }).custom((value, helpers) => {
+    // Validate that max_price is greater than min_price
+    if (value.min_price && value.max_price && value.min_price > value.max_price) {
+      return helpers.error('any.invalid', { message: 'min_price cannot be greater than max_price' });
+    }
+    return value;
   }),
 });
 

@@ -387,13 +387,116 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{base_url}}/products/search?q=samsung galaxy&page=1&limit=20&sort_by=relevance",
+							"raw": "{{base_url}}/products/search?q=samsung galaxy&page=1&limit=20&sort_by=relevance&order=desc",
 							"host": ["{{base_url}}"],
 							"path": ["products", "search"],
 							"query": [
 								{
 									"key": "q",
-									"value": "samsung galaxy"
+									"value": "samsung galaxy",
+									"description": "Required. Search text query"
+								},
+								{
+									"key": "page",
+									"value": "1",
+									"description": "Page number (default: 1)"
+								},
+								{
+									"key": "limit",
+									"value": "20",
+									"description": "Items per page (default: 20, max: 50)"
+								},
+								{
+									"key": "category",
+									"value": "Electronics",
+									"description": "Filter by category ID or name",
+									"disabled": true
+								},
+								{
+									"key": "brand",
+									"value": "Samsung",
+									"description": "Filter by brand name (case-insensitive)",
+									"disabled": true
+								},
+								{
+									"key": "brand_id",
+									"value": "",
+									"description": "Filter by brand ID (ObjectId)",
+									"disabled": true
+								},
+								{
+									"key": "platform",
+									"value": "Daraz",
+									"description": "Filter by platform name (Daraz, AliExpress, PakStyle)",
+									"disabled": true
+								},
+								{
+									"key": "min_price",
+									"value": "10000",
+									"description": "Minimum price in PKR",
+									"disabled": true
+								},
+								{
+									"key": "max_price",
+									"value": "200000",
+									"description": "Maximum price in PKR",
+									"disabled": true
+								},
+								{
+									"key": "availability",
+									"value": "in_stock",
+									"description": "Filter by availability: in_stock, out_of_stock, limited",
+									"disabled": true
+								},
+								{
+									"key": "condition",
+									"value": "new",
+									"description": "Filter by condition: new, used, refurbished",
+									"disabled": true
+								},
+								{
+									"key": "rating_min",
+									"value": "4",
+									"description": "Minimum average rating (1-5)",
+									"disabled": true
+								},
+								{
+									"key": "sort_by",
+									"value": "relevance",
+									"description": "Sort by: relevance, price, rating, average_rating, createdAt, newest, discount, popularity"
+								},
+								{
+									"key": "order",
+									"value": "desc",
+									"description": "Sort order: asc (Low to High), desc (High to Low)"
+								}
+							]
+						},
+						"description": "Search products by keyword with comprehensive filters and sorting options.\n\n**Filters:**\n- `q` (required): Search query text\n- `category`: Category ID or name\n- `brand`: Brand name (case-insensitive)\n- `brand_id`: Brand ObjectId\n- `platform`: Platform name (Daraz, AliExpress, PakStyle)\n- `min_price`: Minimum price in PKR\n- `max_price`: Maximum price in PKR\n- `availability`: in_stock, out_of_stock, limited\n- `condition`: new, used, refurbished\n- `rating_min`: Minimum rating (1-5)\n\n**Sorting:**\n- `sort_by`: relevance (default), price, rating, createdAt, newest, discount, popularity\n- `order`: desc (default), asc\n\n**Pagination:**\n- `page`: Page number (default: 1)\n- `limit`: Items per page (default: 20, max: 50)\n\n**Examples:**\n- Price Low to High: `sort_by=price&order=asc`\n- Price High to Low: `sort_by=price&order=desc`\n- Newest First: `sort_by=createdAt&order=desc`\n- Highest Rated: `sort_by=rating&order=desc`"
+					},
+					"response": []
+				},
+				{
+					"name": "2.2.1 Search - Price Low to High",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/products/search?q=laptop&sort_by=price&order=asc&page=1&limit=20",
+							"host": ["{{base_url}}"],
+							"path": ["products", "search"],
+							"query": [
+								{
+									"key": "q",
+									"value": "laptop"
+								},
+								{
+									"key": "sort_by",
+									"value": "price"
+								},
+								{
+									"key": "order",
+									"value": "asc"
 								},
 								{
 									"key": "page",
@@ -402,34 +505,222 @@
 								{
 									"key": "limit",
 									"value": "20"
-								},
-								{
-									"key": "category",
-									"value": "Electronics",
-									"disabled": true
-								},
-								{
-									"key": "brand",
-									"value": "Samsung",
-									"disabled": true
-								},
-								{
-									"key": "min_price",
-									"value": "10000",
-									"disabled": true
-								},
-								{
-									"key": "max_price",
-									"value": "200000",
-									"disabled": true
-								},
-								{
-									"key": "sort_by",
-									"value": "relevance"
 								}
 							]
 						},
-						"description": "Search products by keyword with filters"
+						"description": "Search products sorted by price from lowest to highest"
+					},
+					"response": []
+				},
+				{
+					"name": "2.2.2 Search - Price High to Low",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/products/search?q=laptop&sort_by=price&order=desc&page=1&limit=20",
+							"host": ["{{base_url}}"],
+							"path": ["products", "search"],
+							"query": [
+								{
+									"key": "q",
+									"value": "laptop"
+								},
+								{
+									"key": "sort_by",
+									"value": "price"
+								},
+								{
+									"key": "order",
+									"value": "desc"
+								},
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "limit",
+									"value": "20"
+								}
+							]
+						},
+						"description": "Search products sorted by price from highest to lowest"
+					},
+					"response": []
+				},
+				{
+					"name": "2.2.3 Search - With All Filters",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/products/search?q=phone&category=smartphones&brand=Samsung&platform=Daraz&min_price=20000&max_price=100000&availability=in_stock&condition=new&rating_min=4&sort_by=price&order=asc&page=1&limit=20",
+							"host": ["{{base_url}}"],
+							"path": ["products", "search"],
+							"query": [
+								{
+									"key": "q",
+									"value": "phone"
+								},
+								{
+									"key": "category",
+									"value": "smartphones"
+								},
+								{
+									"key": "brand",
+									"value": "Samsung"
+								},
+								{
+									"key": "platform",
+									"value": "Daraz"
+								},
+								{
+									"key": "min_price",
+									"value": "20000"
+								},
+								{
+									"key": "max_price",
+									"value": "100000"
+								},
+								{
+									"key": "availability",
+									"value": "in_stock"
+								},
+								{
+									"key": "condition",
+									"value": "new"
+								},
+								{
+									"key": "rating_min",
+									"value": "4"
+								},
+								{
+									"key": "sort_by",
+									"value": "price"
+								},
+								{
+									"key": "order",
+									"value": "asc"
+								},
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "limit",
+									"value": "20"
+								}
+							]
+						},
+						"description": "Search products with all available filters applied:\n- Category filter\n- Brand filter\n- Platform filter\n- Price range filter\n- Availability filter\n- Condition filter\n- Rating filter\n- Sorting by price ascending"
+					},
+					"response": []
+				},
+				{
+					"name": "2.2.4 Search - Highest Rated",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/products/search?q=headphones&sort_by=rating&order=desc&page=1&limit=20",
+							"host": ["{{base_url}}"],
+							"path": ["products", "search"],
+							"query": [
+								{
+									"key": "q",
+									"value": "headphones"
+								},
+								{
+									"key": "sort_by",
+									"value": "rating"
+								},
+								{
+									"key": "order",
+									"value": "desc"
+								},
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "limit",
+									"value": "20"
+								}
+							]
+						},
+						"description": "Search products sorted by highest rating first"
+					},
+					"response": []
+				},
+				{
+					"name": "2.2.5 Search - Biggest Discounts",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/products/search?q=shoes&sort_by=discount&order=desc&page=1&limit=20",
+							"host": ["{{base_url}}"],
+							"path": ["products", "search"],
+							"query": [
+								{
+									"key": "q",
+									"value": "shoes"
+								},
+								{
+									"key": "sort_by",
+									"value": "discount"
+								},
+								{
+									"key": "order",
+									"value": "desc"
+								},
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "limit",
+									"value": "20"
+								}
+							]
+						},
+						"description": "Search products sorted by biggest discount percentage"
+					},
+					"response": []
+				},
+				{
+					"name": "2.2.6 Search - Most Popular",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/products/search?q=watch&sort_by=popularity&order=desc&page=1&limit=20",
+							"host": ["{{base_url}}"],
+							"path": ["products", "search"],
+							"query": [
+								{
+									"key": "q",
+									"value": "watch"
+								},
+								{
+									"key": "sort_by",
+									"value": "popularity"
+								},
+								{
+									"key": "order",
+									"value": "desc"
+								},
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "limit",
+									"value": "20"
+								}
+							]
+						},
+						"description": "Search products sorted by most popular (view count)"
 					},
 					"response": []
 				},

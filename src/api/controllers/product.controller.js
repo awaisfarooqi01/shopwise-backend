@@ -75,11 +75,11 @@ class ProductController {
       next(error);
     }
   }
-
   /**
    * Search products
    * GET /api/v1/products/search
-   */  async searchProducts(req, res, next) {
+   */
+  async searchProducts(req, res, next) {
     try {
       const searchQuery = req.query.q;
 
@@ -87,14 +87,19 @@ class ProductController {
         category: req.query.category,
         brand: req.query.brand,
         brandId: req.query.brand_id,
+        platform: req.query.platform,
         minPrice: req.query.min_price,
         maxPrice: req.query.max_price,
+        availability: req.query.availability,
+        condition: req.query.condition,
+        ratingMin: req.query.rating_min,
       };
 
       const options = {
         page: parseInt(req.query.page) || 1,
         limit: parseInt(req.query.limit) || 20,
         sortBy: req.query.sort_by || 'relevance',
+        order: req.query.order || 'desc',
       };
 
       const result = await this.productService.searchProducts(

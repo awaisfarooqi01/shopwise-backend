@@ -121,8 +121,7 @@ class ProductRepository {
         ERROR_CODES.DATABASE_ERROR
       );
     }
-  }
-  /**
+  }  /**
    * Search products by text
    * @param {string} searchQuery - Search text
    * @param {Object} filters - Additional filters
@@ -135,15 +134,19 @@ class ProductRepository {
         page = 1,
         limit = 20,
         sortBy = 'relevance',
+        order = 'desc',
       } = options;
 
       const skip = (page - 1) * limit;
+      const sortOrder = order === 'asc' ? 1 : -1;
 
       // Build query
       const query = {
         is_active: true,
         $text: { $search: searchQuery },
-      };      // Apply additional filters
+      };
+
+      // Apply additional filters
       if (filters.category) {
         // Only add category filter if it's a valid ObjectId
         if (mongoose.Types.ObjectId.isValid(filters.category)) {
@@ -164,16 +167,43 @@ class ProductRepository {
         }
       }
 
+      if (filters.platform) {
+        query.platform_name = filters.platform;
+      }
+
       if (filters.minPrice || filters.maxPrice) {
         query.price = {};
         if (filters.minPrice) query.price.$gte = Number(filters.minPrice);
         if (filters.maxPrice) query.price.$lte = Number(filters.maxPrice);
       }
 
-      // Build sort
-      const sort = sortBy === 'relevance' 
-        ? { score: { $meta: 'textScore' } }
-        : { [sortBy]: -1 };
+      if (filters.availability) {
+        query.availability = filters.availability;
+      }
+
+      if (filters.condition) {
+        query.condition = filters.condition;
+      }
+
+      if (filters.ratingMin) {
+        query.average_rating = { $gte: Number(filters.ratingMin) };
+      }      // Build sort based on sortBy and order
+      let sort;
+      if (sortBy === 'relevance') {
+        sort = { score: { $meta: 'textScore' } };
+      } else if (sortBy === 'price') {
+        sort = { price: sortOrder };
+      } else if (sortBy === 'rating' || sortBy === 'average_rating') {
+        sort = { average_rating: sortOrder };
+      } else if (sortBy === 'createdAt' || sortBy === 'newest') {
+        sort = { createdAt: sortOrder };
+      } else if (sortBy === 'discount') {
+        sort = { sale_percentage: sortOrder };
+      } else if (sortBy === 'popularity') {
+        sort = { review_count: sortOrder }; // Using review_count as popularity metric
+      } else {
+        sort = { [sortBy]: sortOrder };
+      }
 
       // Add text score for relevance sorting
       const projection = sortBy === 'relevance'
