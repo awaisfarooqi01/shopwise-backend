@@ -3,20 +3,23 @@
  * Main collection storing product information from various e-commerce platforms
  */
 
-const mongoose = require('mongoose');
+const mongoose = require("mongoose");
 
 const productSchema = new mongoose.Schema(
-  {    platform_id: {
+  {
+    platform_id: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: 'Platform',
-      required: [true, 'Platform ID is required'],
-    },    name: {
+      ref: "Platform",
+      required: [true, "Platform ID is required"],
+    },
+    name: {
       type: String,
-      required: [true, 'Product name is required'],
+      required: [true, "Product name is required"],
       trim: true,
-    },    brand_id: {
+    },
+    brand_id: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: 'Brand',
+      ref: "Brand",
     },
     brand: {
       type: String,
@@ -24,7 +27,7 @@ const productSchema = new mongoose.Schema(
     },
     category_id: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: 'Category',
+      ref: "Category",
     },
     category_name: {
       type: String,
@@ -32,7 +35,7 @@ const productSchema = new mongoose.Schema(
     },
     subcategory_id: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: 'Category',
+      ref: "Category",
     },
     subcategory_name: {
       type: String,
@@ -49,7 +52,8 @@ const productSchema = new mongoose.Schema(
     specifications: {
       type: Map,
       of: String,
-    },    media: {
+    },
+    media: {
       images: [
         {
           url: { type: String },
@@ -67,8 +71,8 @@ const productSchema = new mongoose.Schema(
     },
     availability: {
       type: String,
-      enum: ['in_stock', 'out_of_stock', 'limited', 'pre_order'],
-      default: 'in_stock',
+      enum: ["in_stock", "out_of_stock", "limited", "pre_order"],
+      default: "in_stock",
     },
     platform_name: {
       type: String,
@@ -76,11 +80,12 @@ const productSchema = new mongoose.Schema(
     },
     original_url: {
       type: String,
-      required: [true, 'Original URL is required'],
+      required: [true, "Original URL is required"],
       trim: true,
-    },    price: {
+    },
+    price: {
       type: Number,
-      required: [true, 'Price is required'],
+      required: [true, "Price is required"],
       min: 0,
     },
     average_rating: {
@@ -114,19 +119,20 @@ const productSchema = new mongoose.Schema(
     },
     currency: {
       type: String,
-      default: 'PKR',
-      enum: ['PKR', 'USD', 'EUR'],
+      default: "PKR",
+      enum: ["PKR", "USD", "EUR"],
     },
     condition: {
       type: String,
-      enum: ['new', 'used', 'refurbished'],
-      default: 'new',
+      enum: ["new", "used", "refurbished"],
+      default: "new",
     },
     shipping_cost: {
       type: Number,
       default: 0,
       min: 0,
-    },    delivery_time: {
+    },
+    delivery_time: {
       type: String,
       trim: true,
     },
@@ -161,15 +167,15 @@ const productSchema = new mongoose.Schema(
       },
       category_source: {
         type: String,
-        enum: ['manual', 'auto', 'rule', 'fuzzy', 'database_verified'],
+        enum: ["manual", "auto", "rule", "fuzzy", "database_verified"],
       },
       brand_source: {
         type: String,
         enum: [
-          'exact_match',
-          'case_insensitive',
-          'fuzzy_match',
-          'auto_created',
+          "exact_match",
+          "case_insensitive",
+          "fuzzy_match",
+          "auto_created",
         ],
       },
       needs_review: {
@@ -181,10 +187,22 @@ const productSchema = new mongoose.Schema(
       type: Boolean,
       default: true,
     },
+
+    /**
+     * Precomputed criteria for MCDM ranking engine (TOPSIS/CRITIC).
+     * Computed offline via batch job and stored for fast read-time ranking.
+     */
+    computed_scores: {
+      totalCost: { type: Number, default: null },
+      qualityIndex: { type: Number, default: null },
+      trust: { type: Number, default: null },
+      convenience: { type: Number, default: null },
+      lastComputedAt: { type: Date, default: null },
+    },
   },
   {
     timestamps: true,
-    collection: 'products',
+    collection: "products",
   }
 );
 
@@ -192,19 +210,22 @@ const productSchema = new mongoose.Schema(
 productSchema.index({ platform_id: 1 });
 productSchema.index({ brand_id: 1 });
 productSchema.index({ category_id: 1 });
-productSchema.index({ name: 'text', brand: 'text', description: 'text' });
+productSchema.index({ name: "text", brand: "text", description: "text" });
 productSchema.index({ price: 1 });
 productSchema.index({ createdAt: -1 });
 productSchema.index({ average_rating: -1 });
-productSchema.index({ 'mapping_metadata.needs_review': 1 });
-productSchema.index({ brand_id: 1, category_id: 1 }); // For brand + category filters
+productSchema.index({ "mapping_metadata.needs_review": 1 });
+
+// MCDM ranking indexes (read-optimized)
+productSchema.index({ "computed_scores.qualityIndex": -1 });
+productSchema.index({ "computed_scores.totalCost": 1 });
 
 // Virtuals
-productSchema.virtual('brandInfo', {
-  ref: 'Brand',
-  localField: 'brand_id',
-  foreignField: '_id',
+productSchema.virtual("brandInfo", {
+  ref: "Brand",
+  localField: "brand_id",
+  foreignField: "_id",
   justOne: true,
 });
 
-module.exports = mongoose.model('Product', productSchema);
+module.exports = mongoose.model("Product", productSchema);
