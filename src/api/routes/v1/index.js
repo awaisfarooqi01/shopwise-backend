@@ -13,6 +13,7 @@ const searchRoutes = require('./search.routes');
 const platformRoutes = require('./platform.routes');
 const brandRoutes = require('./brand.routes');
 const categoryMappingRoutes = require('./category-mapping.routes');
+const rankingRoutes = require('./ranking.routes');
 
 const router = express.Router();
 
@@ -36,5 +37,6 @@ router.use('/search', searchRoutes);
 router.use('/platforms', platformRoutes);
 router.use('/brands', brandRoutes);
 router.use('/category-mappings', categoryMappingRoutes);
+router.use('/ranking', rankingRoutes);
 
 module.exports = router;

@@ -1,0 +1,130 @@
+{
+  "info": {
+    "_postman_id": "f3b7d0a6-04da-4a6b-bf4e-ffb1c8a6f4d0",
+    "name": "ShopWise - Ranking API (MCDM/TOPSIS)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Postman collection for ShopWise Ranking API (POST /api/v1/ranking/search)."
+  },
+  "item": [
+    {
+      "name": "Ranking - Search (Default Weights)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"query\": \"laptop\",\n  \"limit\": 20,\n  \"weightMethod\": \"default\"\n}"
+        },
+        "url": {
+          "raw": "{{BASE_URL}}/api/v1/ranking/search",
+          "host": ["{{BASE_URL}}"],
+          "path": ["api", "v1", "ranking", "search"]
+        }
+      }
+    },
+    {
+      "name": "Ranking - Search (CRITIC Weights)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"query\": \"laptop\",\n  \"limit\": 20,\n  \"weightMethod\": \"critic\"\n}"
+        },
+        "url": {
+          "raw": "{{BASE_URL}}/api/v1/ranking/search",
+          "host": ["{{BASE_URL}}"],
+          "path": ["api", "v1", "ranking", "search"]
+        }
+      }
+    },
+    {
+      "name": "Ranking - Search (Custom Weights)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"query\": \"laptop\",\n  \"limit\": 20,\n  \"weightMethod\": \"custom\",\n  \"weights\": {\n    \"totalCost\": 0.6,\n    \"qualityIndex\": 0.2,\n    \"trust\": 0.1,\n    \"convenience\": 0.1\n  }\n}"
+        },
+        "url": {
+          "raw": "{{BASE_URL}}/api/v1/ranking/search",
+          "host": ["{{BASE_URL}}"],
+          "path": ["api", "v1", "ranking", "search"]
+        }
+      }
+    },
+    {
+      "name": "Ranking - Search (Filters Example)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"query\": \"laptop\",\n  \"limit\": 30,\n  \"weightMethod\": \"default\",\n  \"filters\": {\n    \"platform\": \"daraz\",\n    \"minPrice\": 50000,\n    \"maxPrice\": 200000\n  }\n}"
+        },
+        "url": {
+          "raw": "{{BASE_URL}}/api/v1/ranking/search",
+          "host": ["{{BASE_URL}}"],
+          "path": ["api", "v1", "ranking", "search"]
+        }
+      }
+    },
+    {
+      "name": "Ranking - Validation Error (limit > 200)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"query\": \"laptop\",\n  \"limit\": 500,\n  \"weightMethod\": \"default\"\n}"
+        },
+        "url": {
+          "raw": "{{BASE_URL}}/api/v1/ranking/search",
+          "host": ["{{BASE_URL}}"],
+          "path": ["api", "v1", "ranking", "search"]
+        }
+      }
+    },
+    {
+      "name": "Ranking - Validation Error (missing query)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"limit\": 20,\n  \"weightMethod\": \"default\"\n}"
+        },
+        "url": {
+          "raw": "{{BASE_URL}}/api/v1/ranking/search",
+          "host": ["{{BASE_URL}}"],
+          "path": ["api", "v1", "ranking", "search"]
+        }
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "BASE_URL",
+      "value": "http://localhost:5000"
+    }
+  ]
+}
