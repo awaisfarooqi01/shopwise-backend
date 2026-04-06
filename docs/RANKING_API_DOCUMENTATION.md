@@ -1,206 +1,197 @@
-# 🧮 ShopWise Ranking API (MCDM/TOPSIS) — Frontend Integration Guide (Next.js)
+# ShopWise Ranking API (MCDM/TOPSIS)
 
-This document explains how to use ShopWise’s high-performance, deterministic, explainable **MCDM ranking engine** endpoint from a Next.js frontend.
+This document is for frontend integration (Next.js) with the ranking endpoint.
 
-> **Backend base URL (local/dev):** `http://localhost:5000`
+Backend base URL (local): `http://localhost:5000`
 
----
+## Endpoint
+- Method: `POST`
+- URL: `/api/v1/ranking/search`
+- Full URL (local): `http://localhost:5000/api/v1/ranking/search`
 
-## 1) Overview
+## What This API Does
+- Performs text search on products.
+- Applies filters (existing backend filters + ranking-specific additions).
+- Applies sorting before ranking.
+- Limits candidates to max 200.
+- Builds decision matrix from `computed_scores`.
+- Computes missing criteria on the fly if absent.
+- Resolves weights (`default`, `custom`, `critic`).
+- Applies TOPSIS and returns ranked results with explanations.
+- Returns frontend metadata (platform list) and pagination summary.
 
-### Endpoint
-- **Method:** `POST`
-- **Path:** `/api/v1/ranking/search`
-- **Purpose:** Search products and rank them using **TOPSIS** over **precomputed criteria** stored in `products.computed_scores`.
-
-### Key characteristics
-- **Deterministic:** Same input → same output (given same database state)
-- **High-performance:** Uses precomputed criteria; ranks **at most 200** items per request
-- **Explainable:** Returns per-item explanation computed relative to **batch averages**
-
-### Criteria used (decision matrix)
-The ranking decision matrix is built from:
-- `computed_scores.totalCost` (**cost** criterion; lower is better)
-- `computed_scores.qualityIndex` (**benefit**; higher is better)
-- `computed_scores.trust` (**benefit**; higher is better)
-- `computed_scores.convenience` (**benefit**; higher is better)
-
-### Weighting methods
-The endpoint supports three weight methods:
-- `default` — predefined stable weights
-- `custom` — user-provided weights (server normalizes)
-- `critic` — objective CRITIC weights computed from the batch matrix
-
-### Hard limit
-- `limit` must be **≤ 200**.
-- If `limit > 200`, the API returns a **400 ValidationError**.
-
----
-
-## 2) Request
-
-### 2.1 Headers
-| Header | Value |
-|---|---|
-| `Content-Type` | `application/json` |
-| `Accept` | `application/json` |
-
-### 2.2 Body schema
+## Request Body
 
 ```json
 {
   "query": "laptop",
-  "filters": {},
-  "limit": 20,
-  "weightMethod": "default",
+  "filters": {
+    "priceMin": 50000,
+    "priceMax": 200000,
+    "ratingMin": 3.5,
+    "ratingMax": 5,
+    "reviewCountMin": 10,
+    "platformIds": ["67f0f2caebf34a31bc6518b2"],
+    "availability": "in_stock",
+
+    "category": "laptops",
+    "brand": "hp",
+    "brandId": "67f0f2caebf34a31bc6518af",
+    "platform": "daraz",
+    "minPrice": 50000,
+    "maxPrice": 200000,
+    "condition": "new"
+  },
+  "sorting": {
+    "field": "relevance",
+    "order": "desc"
+  },
   "weights": {
     "totalCost": 0.4,
     "qualityIndex": 0.3,
     "trust": 0.2,
     "convenience": 0.1
-  }
-}
-```
-
-#### Fields
-- `query` (**required**, string)
-  - Search query string.
-
-- `filters` (optional, object)
-  - Filter object forwarded to the search layer.
-  - Tip: only include keys selected by the user.
-
-- `limit` (optional, number)
-  - Number of products to rank.
-  - Constraints: `1..200`.
-
-- `weightMethod` (optional)
-  - Allowed values: `"default" | "custom" | "critic"`.
-
-- `weights` (optional, object)
-  - Required when `weightMethod = "custom"`.
-  - Supported keys:
-    - `totalCost`
-    - `qualityIndex`
-    - `trust`
-    - `convenience`
-
----
-
-## 3) Example requests
-
-### 3.1 Default weights
-```json
-{
-  "query": "laptop",
-  "limit": 20,
-  "weightMethod": "default"
-}
-```
-
-### 3.2 CRITIC weights
-```json
-{
-  "query": "laptop",
-  "limit": 20,
-  "weightMethod": "critic"
-}
-```
-
-### 3.3 Custom weights
-```json
-{
-  "query": "laptop",
-  "limit": 20,
-  "weightMethod": "custom",
-  "weights": {
-    "totalCost": 0.6,
-    "qualityIndex": 0.2,
-    "trust": 0.1,
-    "convenience": 0.1
-  }
-}
-```
-
-### 3.4 Filters example
-```json
-{
-  "query": "laptop",
-  "limit": 30,
+  },
   "weightMethod": "default",
-  "filters": {
-    "platform": "daraz",
-    "minPrice": 50000,
-    "maxPrice": 200000,
-    "availability": "in_stock",
-    "condition": "new"
-  }
+  "limit": 20
 }
 ```
 
----
+## Request Field Reference
 
-## 4) Response
+### Required
+- `query: string`
 
-> The API uses ShopWise’s unified response format.
+### Optional
+- `filters: object`
+- `sorting: { field: string, order: "asc" | "desc" }`
+- `weightMethod: "default" | "custom" | "critic"` (default: `default`)
+- `weights` (required when `weightMethod=custom`)
+- `limit: number` (default `150`, max `200`)
 
-### 4.1 Success response
+### Supported sorting fields
+- `relevance`
+- `price`
+- `rating`, `average_rating`
+- `reviewCount`, `review_count`
+- `name`
+- `createdAt`, `newest`
+- `discount`
+- `popularity`
+- `totalCost`
+- `qualityIndex`
+- `trust`
+- `convenience`
+
+### Filters notes
+- New fields supported: `priceMin`, `priceMax`, `ratingMax`, `reviewCountMin`, `platformIds`.
+- Existing fields still supported: `category`, `brand`, `brandId`, `platform`, `minPrice`, `maxPrice`, `availability`, `condition`, `ratingMin`.
+- Both `priceMin/priceMax` and `minPrice/maxPrice` are accepted.
+
+## Weight Methods
+
+### `default`
+Uses:
+```json
+{
+  "totalCost": 0.4,
+  "qualityIndex": 0.3,
+  "trust": 0.2,
+  "convenience": 0.1
+}
+```
+
+### `custom`
+Uses frontend-provided weights and normalizes them to sum to 1.
+
+### `critic`
+Computes objective CRITIC weights from the candidate matrix.
+
+## Criteria Used
+
+- `totalCost = (sale_price || price) + (shipping_cost || 0)`
+- `qualityIndex = (average_rating / 5) * 0.5 + (log(review_count + 1) / 10) * 0.2 + (positive_percent / 100) * 0.3`
+- `trust = min(review_count / 100, 1) * 0.4 + (condition === "new" ? 1 : 0.6) * 0.2 + (positive_percent / 100) * 0.2 + platformTrustScore * 0.2`
+- `convenience = (1 / deliveryDays) * 0.6 + (availability in-stock ? 1 : 0.5) * 0.4`
+
+## Success Response (Actual Shape)
+
 ```json
 {
   "success": true,
-  "message": "Ranking completed successfully",
+  "message": "Products ranked successfully",
   "data": {
-    "items": [
+    "products": [
       {
-        "_id": "65f000000000000000000001",
-        "title": "Example Product",
-        "price": 189999,
+        "id": "67f1b9f4a1234f8c77f00011",
+        "name": "HP 15s Laptop",
+        "score": 0.7421,
+        "rank": 1,
         "computed_scores": {
           "totalCost": 195000,
-          "qualityIndex": 72.1,
-          "trust": 55.0,
-          "convenience": 61.4,
-          "lastComputedAt": "2026-03-28T10:10:00.000Z"
+          "qualityIndex": 0.712,
+          "trust": 0.58,
+          "convenience": 0.43
         },
-        "mcdm": {
-          "score": 0.7421,
-          "weights": {
-            "totalCost": 0.4,
-            "qualityIndex": 0.3,
-            "trust": 0.2,
-            "convenience": 0.1
-          },
-          "explanation": {
-            "summary": "Better than average on quality and convenience; slightly worse on total cost.",
-            "tags": ["HIGH_QUALITY", "FAST_DELIVERY"],
-            "comparisons": {
-              "totalCost": { "value": 195000, "avg": 185000, "direction": "worse" },
-              "qualityIndex": { "value": 72.1, "avg": 60.4, "direction": "better" },
-              "trust": { "value": 55.0, "avg": 52.0, "direction": "better" },
-              "convenience": { "value": 61.4, "avg": 58.2, "direction": "better" }
-            }
-          }
-        }
+        "valueScore": 0.00000365,
+        "confidence": 0.73,
+        "explanation": [
+          "Cheaper than average",
+          "High quality",
+          "High trust",
+          "Convenience: average"
+        ],
+        "platform_id": "67f0f2caebf34a31bc6518b2",
+        "platform_name": "Daraz",
+        "price": 189999,
+        "sale_price": 185000,
+        "average_rating": 4.3,
+        "review_count": 73,
+        "availability": "in_stock",
+        "condition": "new"
+      }
+    ]
+  },
+  "meta": {
+    "platforms": [
+      {
+        "id": "67f0f2caebf34a31bc6518b2",
+        "name": "Daraz"
       }
     ],
-    "meta": {
-      "query": "laptop",
-      "limit": 20,
-      "returned": 20,
-      "weightMethod": "default",
-      "weights": {
-        "totalCost": 0.4,
-        "qualityIndex": 0.3,
-        "trust": 0.2,
-        "convenience": 0.1
-      },
-      "criteria": ["totalCost", "qualityIndex", "trust", "convenience"]
-    }
+    "query": "laptop",
+    "sorting": {
+      "field": "relevance",
+      "order": "desc"
+    },
+    "filters": {
+      "priceMin": 50000,
+      "priceMax": 200000,
+      "minPrice": 50000,
+      "maxPrice": 200000
+    },
+    "limit": 20,
+    "total": 20,
+    "weightMethod": "default",
+    "weights": {
+      "totalCost": 0.4,
+      "qualityIndex": 0.3,
+      "trust": 0.2,
+      "convenience": 0.1
+    },
+    "criteria": ["totalCost", "qualityIndex", "trust", "convenience"]
+  },
+  "pagination": {
+    "limit": 20,
+    "total": 20
   }
 }
 ```
 
-### 4.2 Validation error response (example: `limit > 200`)
+## Error Response
+
+### Validation error example (`limit > 200`)
+
 ```json
 {
   "success": false,
@@ -215,53 +206,60 @@ The endpoint supports three weight methods:
 }
 ```
 
----
+## Frontend Next.js Integration
 
-## 5) Next.js implementation guide
-
-### 5.1 Environment variable
-Create/Update `frontend/.env.local`:
+## 1) Environment
+Create `frontend/.env.local`:
 
 ```bash
 NEXT_PUBLIC_API_BASE_URL=http://localhost:5000
 ```
 
-### 5.2 Client-side fetch (recommended)
-**Important:** clamp `limit` on the client to avoid 400s.
+## 2) API call example
 
-Pseudo-code outline:
-- Build payload from UI state
-- `safeLimit = Math.min(limit, 200)`
-- `fetch(`${API_BASE}/api/v1/ranking/search`, { method: 'POST', headers, body: JSON.stringify(payload) })`
-- Read JSON
-- If `success: false`, show error message with validation details
+```ts
+const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
 
-### 5.3 UX recommendations
-- Provide ranking method selector: Default / CRITIC / Custom
-- Custom: show 4 sliders; normalize in UI or let backend normalize
-- Show `mcdm.score` and a compact “Why?” section using `mcdm.explanation.summary` and tags
+export async function rankProducts(payload: any) {
+  const safeLimit = Math.min(Number(payload?.limit || 150), 200);
 
----
+  const res = await fetch(`${API_BASE}/api/v1/ranking/search`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Accept": "application/json",
+    },
+    body: JSON.stringify({ ...payload, limit: safeLimit }),
+  });
 
-## 6) Frontend QA checklist
+  const json = await res.json();
 
-✅ Default weights request returns `success: true` and sorted results.
+  if (!res.ok || json?.success === false) {
+    throw new Error(json?.message || "Ranking request failed");
+  }
 
-✅ CRITIC request returns `success: true` and `meta.weights` differs from default.
+  return json;
+}
+```
 
-✅ Custom weights request returns `success: true` and weights are normalized.
+## 3) UI mapping
+- Product list source: `response.data.products`
+- Rank badge: `product.rank`
+- Score badge: `product.score`
+- Why this ranked: `product.explanation[]`
+- Platform filter options source: `response.meta.platforms`
+- Pagination info source: `response.pagination`
 
-✅ `limit > 200` returns `400` with `VALIDATION_ERROR`.
+## Recommended Frontend Validation
+- Always clamp `limit` to `<= 200` before sending.
+- When `weightMethod=custom`, ensure at least one weight value > 0.
+- If users pass slider values in percentages, convert to decimals or let backend normalize.
 
-✅ Missing `query` returns `VALIDATION_ERROR`.
-
----
-
-## 7) Troubleshooting
-
-### 7.1 Getting `VALIDATION_ERROR` for limit
-- Ensure frontend clamps `limit` to `<= 200`.
-
-### 7.2 Scores all 0
-- Ensure `computed_scores.*` exists for products.
-- Run the precompute job/script to populate `computed_scores`.
+## QA Scenarios
+1. Default weights request returns products sorted by score desc.
+2. Custom weights request returns normalized weights in `meta.weights`.
+3. CRITIC request returns computed objective weights.
+4. Sorting request changes candidate order before ranking.
+5. `limit > 200` returns 400 validation error.
+6. Missing `query` returns 400 validation error.
+7. Filters + platformIds narrow result set correctly.

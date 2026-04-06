@@ -3,7 +3,7 @@
     "_postman_id": "f3b7d0a6-04da-4a6b-bf4e-ffb1c8a6f4d0",
     "name": "ShopWise - Ranking API (MCDM/TOPSIS)",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "Postman collection for ShopWise Ranking API (POST /api/v1/ranking/search)."
+    "description": "Complete frontend-focused Postman collection for ShopWise Ranking API (POST /api/v1/ranking/search)."
   },
   "item": [
     {
@@ -16,14 +16,32 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"query\": \"laptop\",\n  \"limit\": 20,\n  \"weightMethod\": \"default\"\n}"
+          "raw": "{\n  \"query\": \"laptop\",\n  \"limit\": 20,\n  \"weightMethod\": \"default\",\n  \"sorting\": {\n    \"field\": \"relevance\",\n    \"order\": \"desc\"\n  }\n}"
         },
         "url": {
           "raw": "{{BASE_URL}}/api/v1/ranking/search",
           "host": ["{{BASE_URL}}"],
           "path": ["api", "v1", "ranking", "search"]
         }
-      }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+              "const json = pm.response.json();",
+              "pm.test('success true', function () { pm.expect(json.success).to.eql(true); });",
+              "pm.test('response has data.products/meta/pagination', function () {",
+              "  pm.expect(json.data).to.have.property('products');",
+              "  pm.expect(json).to.have.property('meta');",
+              "  pm.expect(json).to.have.property('pagination');",
+              "});"
+            ]
+          }
+        }
+      ]
     },
     {
       "name": "Ranking - Search (CRITIC Weights)",
@@ -35,14 +53,28 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"query\": \"laptop\",\n  \"limit\": 20,\n  \"weightMethod\": \"critic\"\n}"
+          "raw": "{\n  \"query\": \"laptop\",\n  \"limit\": 20,\n  \"weightMethod\": \"critic\",\n  \"sorting\": {\n    \"field\": \"price\",\n    \"order\": \"asc\"\n  }\n}"
         },
         "url": {
           "raw": "{{BASE_URL}}/api/v1/ranking/search",
           "host": ["{{BASE_URL}}"],
           "path": ["api", "v1", "ranking", "search"]
         }
-      }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+              "const json = pm.response.json();",
+              "pm.test('weightMethod critic echoed in meta', function () { pm.expect(json.meta.weightMethod).to.eql('critic'); });",
+              "pm.test('weights object exists', function () { pm.expect(json.meta).to.have.property('weights'); });"
+            ]
+          }
+        }
+      ]
     },
     {
       "name": "Ranking - Search (Custom Weights)",
@@ -54,17 +86,38 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"query\": \"laptop\",\n  \"limit\": 20,\n  \"weightMethod\": \"custom\",\n  \"weights\": {\n    \"totalCost\": 0.6,\n    \"qualityIndex\": 0.2,\n    \"trust\": 0.1,\n    \"convenience\": 0.1\n  }\n}"
+          "raw": "{\n  \"query\": \"laptop\",\n  \"limit\": 20,\n  \"weightMethod\": \"custom\",\n  \"weights\": {\n    \"totalCost\": 0.6,\n    \"qualityIndex\": 0.2,\n    \"trust\": 0.1,\n    \"convenience\": 0.1\n  },\n  \"sorting\": {\n    \"field\": \"rating\",\n    \"order\": \"desc\"\n  }\n}"
         },
         "url": {
           "raw": "{{BASE_URL}}/api/v1/ranking/search",
           "host": ["{{BASE_URL}}"],
           "path": ["api", "v1", "ranking", "search"]
         }
-      }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+              "const json = pm.response.json();",
+              "pm.test('custom method acknowledged', function () { pm.expect(json.meta.weightMethod).to.eql('custom'); });",
+              "pm.test('products include rank/score/explanation', function () {",
+              "  if (json.data.products.length > 0) {",
+              "    const p = json.data.products[0];",
+              "    pm.expect(p).to.have.property('rank');",
+              "    pm.expect(p).to.have.property('score');",
+              "    pm.expect(p).to.have.property('explanation');",
+              "  }",
+              "});"
+            ]
+          }
+        }
+      ]
     },
     {
-      "name": "Ranking - Search (Filters Example)",
+      "name": "Ranking - Search (Extended Filters + platformIds)",
       "request": {
         "method": "POST",
         "header": [
@@ -73,7 +126,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"query\": \"laptop\",\n  \"limit\": 30,\n  \"weightMethod\": \"default\",\n  \"filters\": {\n    \"platform\": \"daraz\",\n    \"minPrice\": 50000,\n    \"maxPrice\": 200000\n  }\n}"
+          "raw": "{\n  \"query\": \"laptop\",\n  \"limit\": 30,\n  \"weightMethod\": \"default\",\n  \"filters\": {\n    \"priceMin\": 50000,\n    \"priceMax\": 250000,\n    \"ratingMin\": 3.5,\n    \"reviewCountMin\": 5,\n    \"availability\": \"in_stock\",\n    \"platformIds\": [\"67f0f2caebf34a31bc6518b2\"]\n  },\n  \"sorting\": {\n    \"field\": \"price\",\n    \"order\": \"asc\"\n  }\n}"
         },
         "url": {
           "raw": "{{BASE_URL}}/api/v1/ranking/search",
@@ -99,7 +152,20 @@
           "host": ["{{BASE_URL}}"],
           "path": ["api", "v1", "ranking", "search"]
         }
-      }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 400', function () { pm.response.to.have.status(400); });",
+              "const json = pm.response.json();",
+              "pm.test('validation error code', function () { pm.expect(json.error.code).to.eql('VALIDATION_ERROR'); });"
+            ]
+          }
+        }
+      ]
     },
     {
       "name": "Ranking - Validation Error (missing query)",
@@ -118,7 +184,20 @@
           "host": ["{{BASE_URL}}"],
           "path": ["api", "v1", "ranking", "search"]
         }
-      }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 400', function () { pm.response.to.have.status(400); });",
+              "const json = pm.response.json();",
+              "pm.test('validation error present', function () { pm.expect(json.error.type).to.eql('ValidationError'); });"
+            ]
+          }
+        }
+      ]
     }
   ],
   "variable": [

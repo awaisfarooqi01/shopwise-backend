@@ -146,7 +146,7 @@ class ProductRepository {
         $text: { $search: searchQuery },
       };
 
-      // Apply additional filters
+      // Apply additional filters (reused + extended)
       if (filters.category) {
         // Only add category filter if it's a valid ObjectId
         if (mongoose.Types.ObjectId.isValid(filters.category)) {
@@ -171,10 +171,22 @@ class ProductRepository {
         query.platform_name = filters.platform;
       }
 
-      if (filters.minPrice || filters.maxPrice) {
+      if (Array.isArray(filters.platformIds) && filters.platformIds.length > 0) {
+        const validPlatformIds = filters.platformIds
+          .filter((id) => mongoose.Types.ObjectId.isValid(id))
+          .map((id) => new mongoose.Types.ObjectId(id));
+
+        if (validPlatformIds.length > 0) {
+          query.platform_id = { $in: validPlatformIds };
+        }
+      }
+
+      const minPrice = filters.minPrice ?? filters.priceMin;
+      const maxPrice = filters.maxPrice ?? filters.priceMax;
+      if (minPrice || maxPrice) {
         query.price = {};
-        if (filters.minPrice) query.price.$gte = Number(filters.minPrice);
-        if (filters.maxPrice) query.price.$lte = Number(filters.maxPrice);
+        if (minPrice) query.price.$gte = Number(minPrice);
+        if (maxPrice) query.price.$lte = Number(maxPrice);
       }
 
       if (filters.availability) {
@@ -187,7 +199,18 @@ class ProductRepository {
 
       if (filters.ratingMin) {
         query.average_rating = { $gte: Number(filters.ratingMin) };
-      }      // Build sort based on sortBy and order
+      }
+
+      if (filters.ratingMax) {
+        query.average_rating = query.average_rating || {};
+        query.average_rating.$lte = Number(filters.ratingMax);
+      }
+
+      if (filters.reviewCountMin) {
+        query.review_count = { $gte: Number(filters.reviewCountMin) };
+      }
+
+      // Build sort based on sortBy and order
       let sort;
       if (sortBy === 'relevance') {
         sort = { score: { $meta: 'textScore' } };
@@ -195,6 +218,18 @@ class ProductRepository {
         sort = { price: sortOrder };
       } else if (sortBy === 'rating' || sortBy === 'average_rating') {
         sort = { average_rating: sortOrder };
+      } else if (sortBy === 'reviewCount' || sortBy === 'review_count') {
+        sort = { review_count: sortOrder };
+      } else if (sortBy === 'name') {
+        sort = { name: sortOrder };
+      } else if (sortBy === 'totalCost') {
+        sort = { 'computed_scores.totalCost': sortOrder };
+      } else if (sortBy === 'qualityIndex') {
+        sort = { 'computed_scores.qualityIndex': sortOrder };
+      } else if (sortBy === 'trust') {
+        sort = { 'computed_scores.trust': sortOrder };
+      } else if (sortBy === 'convenience') {
+        sort = { 'computed_scores.convenience': sortOrder };
       } else if (sortBy === 'createdAt' || sortBy === 'newest') {
         sort = { createdAt: sortOrder };
       } else if (sortBy === 'discount') {
@@ -212,7 +247,7 @@ class ProductRepository {
 
       const [products, totalCount] = await Promise.all([
         Product.find(query, projection)
-          .populate('platform_id', 'name logo')
+          .populate('platform_id', 'name logo trust_score')
           .populate('category_id', 'name')
           .sort(sort)
           .skip(skip)

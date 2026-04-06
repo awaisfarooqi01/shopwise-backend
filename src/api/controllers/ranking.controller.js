@@ -5,7 +5,6 @@
  */
 
 const RankingService = require("../../services/ranking/ranking.service");
-const { successResponse } = require("../../utils/response");
 const { logger } = require("../../utils/logger");
 
 class RankingController {
@@ -28,11 +27,19 @@ class RankingController {
       const result = await this.rankingService.rankSearch(req.body);
       logger.info("Ranking search completed", {
         query: req.body?.query,
-        returned: result?.meta?.returned,
+        returned: result?.pagination?.total,
         weightMethod: req.body?.weightMethod,
       });
 
-      return successResponse(res, result, "Ranking computed successfully", 200);
+      return res.status(200).json({
+        success: true,
+        message: "Products ranked successfully",
+        data: {
+          products: result.products,
+        },
+        meta: result.meta,
+        pagination: result.pagination,
+      });
     } catch (error) {
       logger.error("Error in ranking controller", { message: error.message, stack: error.stack });
       next(error);
