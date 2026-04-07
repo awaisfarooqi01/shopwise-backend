@@ -103,6 +103,8 @@ class RankingService {
         id: String(p._id),
         name: p.name,
         score,
+        image_url: this._extractImageUrl(p),
+        product_url: p.original_url || null,
         computed_scores: {
           totalCost: computedScores.totalCost,
           qualityIndex: computedScores.qualityIndex,
@@ -377,6 +379,47 @@ class RankingService {
     }
 
     return platforms;
+  }
+
+  /**
+   * @private
+   * @param {Object} product
+   * @returns {string|null}
+   */
+  _extractImageUrl(product) {
+    if (typeof product?.image_url === "string" && product.image_url.trim()) {
+      return product.image_url;
+    }
+
+    // Primary schema path: media.images[].url
+    const images = Array.isArray(product?.media?.images) ? product.media.images : [];
+    for (const img of images) {
+      if (typeof img === "string" && img.trim()) {
+        return img;
+      }
+
+      if (typeof img?.url === "string" && img.url.trim()) {
+        return img.url;
+      }
+    }
+
+    // Common fallback shapes from crawlers/importers
+    const legacyImages = Array.isArray(product?.images) ? product.images : [];
+    for (const img of legacyImages) {
+      if (typeof img === "string" && img.trim()) {
+        return img;
+      }
+
+      if (typeof img?.url === "string" && img.url.trim()) {
+        return img.url;
+      }
+    }
+
+    if (typeof product?.thumbnail === "string" && product.thumbnail.trim()) {
+      return product.thumbnail;
+    }
+
+    return null;
   }
 }
 
