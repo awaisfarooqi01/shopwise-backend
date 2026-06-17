@@ -24,11 +24,13 @@ class RankingController {
    */
   async rankSearch(req, res, next) {
     try {
-      const result = await this.rankingService.rankSearch(req.body);
+      const userId = req.user?.id || req.user?._id;
+      const result = await this.rankingService.rankSearch(req.body, userId);
       logger.info("Ranking search completed", {
         query: req.body?.query,
         returned: result?.pagination?.total,
         weightMethod: req.body?.weightMethod,
+        userId,
       });
 
       return res.status(200).json({

@@ -9,6 +9,7 @@ const express = require("express");
 const rankingController = require("../../controllers/ranking.controller");
 const { validate } = require("../../middlewares/validate.middleware");
 const { rankingSearchSchema } = require("../../validations/ranking.validation");
+const { optionalAuth } = require("../../middlewares/auth.middleware");
 
 const router = express.Router();
 
@@ -19,6 +20,7 @@ const router = express.Router();
  */
 router.post(
   "/search",
+  optionalAuth,
   validate(rankingSearchSchema),
   rankingController.rankSearch.bind(rankingController)
 );

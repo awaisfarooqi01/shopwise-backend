@@ -15,7 +15,21 @@ class SearchHistoryRepository {
    */
   async create(searchData) {
     try {
-      const searchHistory = await SearchHistory.create(searchData);
+      const normalizedQuery = searchData.query.trim();
+      const searchHistory = await SearchHistory.findOneAndUpdate(
+        {
+          user_id: searchData.user_id,
+          query: { $regex: new RegExp(`^${normalizedQuery.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&')}$`, 'i') }
+        },
+        {
+          $set: {
+            query: normalizedQuery,
+            filters: searchData.filters,
+            timestamp: searchData.timestamp || new Date()
+          }
+        },
+        { upsert: true, new: true, setDefaultsOnInsert: true }
+      );
       return searchHistory;
     } catch (error) {
       logger.error('Error creating search history:', error);
@@ -66,14 +80,72 @@ class SearchHistoryRepository {
    * @param {string} query - Partial query
    * @param {number} limit - Number of suggestions
    * @returns {Promise<Array>} Search suggestions
-   */  async getSuggestions(userId, query, limit = 10) {
+   */  async getSuggestions(userId, query = '', limit = 10) {
     try {
+      const matchStage = {
+        user_id: new mongoose.Types.ObjectId(userId)
+      };
+
+      if (query.trim().length >= 2) {
+        matchStage.query = new RegExp(query.trim(), 'i');
+      }
+
       const suggestions = await SearchHistory.aggregate([
         {
-          $match: {
-            user_id: new mongoose.Types.ObjectId(userId),
-            query: new RegExp(query, 'i'),
+          $match: matchStage,
+        },
+        {
+          $group: {
+            _id: '$query',
+            count: { $sum: 1 },
+            lastSearched: { $max: '$timestamp' },
           },
+        },
+        {
+          $sort: { lastSearched: -1, count: -1 },
+        },
+        {
+          $limit: limit,
+        },
+        {
+          $project: {
+            _id: 0,
+            query: '$_id',
+            count: 1,
+          },
+        },
+      ]);
+
+      return suggestions;
+    } catch (error) {
+      logger.error('Error getting search suggestions:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * Get search suggestions globally matching search query (from other users)
+   * @param {string} query - Partial query
+   * @param {Array<string>} excludeQueries - Queries to exclude
+   * @param {number} limit - Number of suggestions
+   * @returns {Promise<Array>} Global search suggestions
+   */
+  async getGlobalSuggestions(query, excludeQueries = [], limit = 10) {
+    try {
+      const matchStage = {
+        query: new RegExp(query.trim(), 'i'),
+      };
+      
+      if (excludeQueries.length > 0) {
+        matchStage.query = {
+          $regex: new RegExp(query.trim(), 'i'),
+          $nin: excludeQueries
+        };
+      }
+
+      const suggestions = await SearchHistory.aggregate([
+        {
+          $match: matchStage,
         },
         {
           $group: {
@@ -99,7 +171,7 @@ class SearchHistoryRepository {
 
       return suggestions;
     } catch (error) {
-      logger.error('Error getting search suggestions:', error);
+      logger.error('Error getting global suggestions:', error);
       throw error;
     }
   }

@@ -77,10 +77,10 @@ class SearchService {
    * @param {string} query - Partial query
    * @returns {Promise<Object>} Search suggestions
    */
-  async getSearchSuggestions(userId, query = '') {
+  async getSearchSuggestions(userId = null, query = '') {
     try {
-      // Validate user ID
-      if (!mongoose.Types.ObjectId.isValid(userId)) {
+      // Validate user ID if provided
+      if (userId && !mongoose.Types.ObjectId.isValid(userId)) {
         throw new ValidationError('Invalid user ID', ERROR_CODES.INVALID_OBJECT_ID);
       }
 
@@ -89,8 +89,8 @@ class SearchService {
         popular: [],
       };
 
-      // Get user's search history suggestions
-      if (query.length >= 2) {
+      // Get user's search history (recent history if query < 2, else filtered match)
+      if (userId) {
         suggestions.user_history = await searchHistoryRepository.getSuggestions(
           userId,
           query,
@@ -98,8 +98,17 @@ class SearchService {
         );
       }
 
-      // Get popular queries
-      suggestions.popular = await searchHistoryRepository.getPopularQueries(5);
+      // Get matching global suggestions (from other users) if query length is >= 2
+      if (query.trim().length >= 2) {
+        const userHistoryQueries = suggestions.user_history.map(item => item.query);
+        suggestions.popular = await searchHistoryRepository.getGlobalSuggestions(
+          query,
+          userHistoryQueries,
+          5
+        );
+      } else {
+        suggestions.popular = [];
+      }
 
       logger.info(`Search suggestions retrieved for user ${userId}`);
       return suggestions;

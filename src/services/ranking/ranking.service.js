@@ -13,6 +13,8 @@ const { topsis } = require("../../utils/topsis");
 const { ValidationError } = require("../../errors");
 const { ERROR_CODES } = require("../../constants/error-codes");
 const { logger } = require("../../utils/logger");
+const mongoose = require("mongoose");
+const searchHistoryRepository = require("../../repositories/search-history.repository");
 
 const MAX_PRODUCTS = 200;
 
@@ -41,7 +43,7 @@ class RankingService {
    * @param {{ totalCost?: number, qualityIndex?: number, trust?: number, convenience?: number }} [payload.weights]
    * @returns {Promise<{ items: Array, meta: Object }>} ranked output
    */
-  async rankSearch(payload) {
+  async rankSearch(payload, userId = null) {
     const {
       query,
       filters = {},
@@ -133,6 +135,36 @@ class RankingService {
     }));
 
     const platforms = this._extractPlatforms(enrichedProducts);
+
+    // Save search history if user is authenticated
+    if (userId) {
+      try {
+        const historyFilters = {
+          brand: normalizedFilters.brand || null,
+          min_price: normalizedFilters.minPrice ? parseFloat(normalizedFilters.minPrice) : null,
+          max_price: normalizedFilters.maxPrice ? parseFloat(normalizedFilters.maxPrice) : null,
+          results_count: rankedWithRank.length,
+        };
+
+        if (normalizedFilters.category) {
+          if (mongoose.Types.ObjectId.isValid(normalizedFilters.category)) {
+            historyFilters.category_id = normalizedFilters.category;
+          } else {
+            historyFilters.category_name = normalizedFilters.category;
+          }
+        }
+
+        await searchHistoryRepository.create({
+          user_id: userId,
+          query: query.trim(),
+          filters: historyFilters,
+          timestamp: new Date(),
+        });
+      } catch (historyError) {
+        // Don't fail the request if search history save fails
+        logger.error("Error saving search history in RankingService:", historyError);
+      }
+    }
 
     return {
       products: rankedWithRank,

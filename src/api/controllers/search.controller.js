@@ -53,12 +53,12 @@ class SearchController {
    */
   async getSearchSuggestions(req, res, next) {
     try {
-      const userId = req.user.id || req.user._id;
+      const userId = req.user?.id || req.user?._id || null;
       const query = req.query.q || req.query.query || '';
 
       const suggestions = await this.searchService.getSearchSuggestions(userId, query);
 
-      logger.info(`Search suggestions retrieved for user ${userId}`);
+      logger.info(`Search suggestions retrieved for user ${userId || 'guest'}`);
 
       return successResponse(
         res,

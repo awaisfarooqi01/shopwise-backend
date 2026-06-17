@@ -42,11 +42,11 @@ router.get(
 /**
  * @route   GET /api/v1/search/suggestions
  * @desc    Get search suggestions based on user history
- * @access  Private
+ * @access  Public (customized for authenticated/guests)
  */
 router.get(
   '/suggestions',
-  authenticate,
+  optionalAuth,
   validate(getSearchSuggestionsSchema),
   searchController.getSearchSuggestions.bind(searchController)
 );

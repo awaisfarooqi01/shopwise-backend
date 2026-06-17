@@ -14,6 +14,7 @@ const SaleHistory = require('./sale-history.model');
 const SearchHistory = require('./search-history.model');
 const Alert = require('./alert.model');
 const Notification = require('./notification.model');
+const Wishlist = require('./wishlist.model');
 
 module.exports = {
   Platform,
@@ -27,4 +28,5 @@ module.exports = {
   SearchHistory,
   Alert,
   Notification,
+  Wishlist,
 };

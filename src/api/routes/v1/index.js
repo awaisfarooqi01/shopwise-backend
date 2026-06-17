@@ -14,6 +14,8 @@ const platformRoutes = require('./platform.routes');
 const brandRoutes = require('./brand.routes');
 const categoryMappingRoutes = require('./category-mapping.routes');
 const rankingRoutes = require('./ranking.routes');
+const alertRoutes = require('./alert.routes');
+const wishlistRoutes = require('./wishlist.routes');
 
 const router = express.Router();
 
@@ -38,5 +40,7 @@ router.use('/platforms', platformRoutes);
 router.use('/brands', brandRoutes);
 router.use('/category-mappings', categoryMappingRoutes);
 router.use('/ranking', rankingRoutes);
+router.use('/alerts', alertRoutes);
+router.use('/wishlist', wishlistRoutes);
 
 module.exports = router;
