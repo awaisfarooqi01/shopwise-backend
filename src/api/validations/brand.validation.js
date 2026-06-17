@@ -12,7 +12,7 @@ const getAllBrandsSchema = Joi.object({
   query: Joi.object({
     include_unverified: Joi.string().valid('true', 'false').default('false'),
     sort_by: Joi.string().valid('name', 'product_count', 'popularity_score').default('name'),
-    limit: Joi.number().integer().min(1).max(200).default(100),
+    limit: Joi.number().integer().min(1).max(1000).default(100),
     page: Joi.number().integer().min(1).default(1),
   }),
 });

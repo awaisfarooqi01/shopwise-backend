@@ -38,7 +38,7 @@ const seedAll = async () => {
     const users = await seedUsers(allCategories);
 
     // 6. Seed products (depends on platforms, categories, and brands)
-    const products = await seedProducts(platforms, allCategories);
+    const products = await seedProducts(platforms, allCategories, brands);
 
     // 7. Seed reviews (depends on products)
     const reviews = await seedReviews(products);

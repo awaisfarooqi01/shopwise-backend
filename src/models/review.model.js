@@ -61,9 +61,18 @@ const reviewSchema = new mongoose.Schema(
         type: Boolean,
         default: false,
       },
+      fake_signals: [String],
+      analysis_reasoning: {
+        type: String,
+        trim: true,
+      },
       needs_analysis: {
         type: Boolean,
         default: true,
+      },
+      claimed_by: {
+        type: String,
+        trim: true,
       },
     },
   },
@@ -78,5 +87,6 @@ reviewSchema.index({ product_id: 1, review_date: -1 });
 reviewSchema.index({ rating: 1 });
 reviewSchema.index({ verified_purchase: 1 });
 reviewSchema.index({ 'sentiment_analysis.sentiment': 1 });
+reviewSchema.index({ 'sentiment_analysis.needs_analysis': 1 });
 
 module.exports = mongoose.model('Review', reviewSchema);

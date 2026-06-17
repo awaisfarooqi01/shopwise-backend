@@ -34,7 +34,7 @@ class BrandController {
         skip: (parseInt(page) - 1) * parseInt(limit)
       };
 
-      const brands = await this.brandService.getAllBrands(options);
+      const { brands, total } = await this.brandService.getAllBrands(options);
 
       logger.info('Brands retrieved', {
         count: brands.length,
@@ -49,7 +49,7 @@ class BrandController {
           pagination: {
             page: parseInt(page),
             limit: parseInt(limit),
-            total: brands.length
+            total
           }
         },
         'Brands retrieved successfully'
@@ -68,7 +68,7 @@ class BrandController {
     try {
       const { id } = req.params;
 
-      const brand = await this.brandService.getBrandById(id);
+      const { brand } = await this.brandService.getBrandById(id);
 
       logger.info('Brand retrieved', { brandId: id });
 
@@ -99,7 +99,7 @@ class BrandController {
         );
       }
 
-      const brands = await this.brandService.searchBrands(searchTerm, {
+      const { brands, total } = await this.brandService.searchBrands(searchTerm, {
         limit: parseInt(limit)
       });
 
@@ -110,7 +110,7 @@ class BrandController {
 
       return successResponse(
         res,
-        { brands, count: brands.length },
+        { brands, count: total },
         'Brands search completed'
       );
     } catch (error) {
@@ -127,7 +127,7 @@ class BrandController {
     try {
       const brandData = req.body;
 
-      const brand = await this.brandService.createBrand(brandData);
+      const { brand } = await this.brandService.createBrand(brandData);
 
       logger.info('Brand created', { brandId: brand._id, name: brand.name });
 
@@ -194,7 +194,7 @@ class BrandController {
       const { id } = req.params;
       const updateData = req.body;
 
-      const brand = await this.brandService.updateBrand(id, updateData);
+      const { brand } = await this.brandService.updateBrand(id, updateData);
 
       logger.info('Brand updated', { brandId: id });
 
@@ -241,7 +241,7 @@ class BrandController {
       const { id } = req.params;
       const { alias } = req.body;
 
-      const brand = await this.brandService.addAlias(id, alias);
+      const { brand } = await this.brandService.addAlias(id, alias);
 
       logger.info('Alias added to brand', { brandId: id, alias });
 
@@ -264,7 +264,7 @@ class BrandController {
     try {
       const { sort_by = 'product_count', limit = 10 } = req.query;
 
-      const brands = await this.brandService.getTopBrands(
+      const { brands, total } = await this.brandService.getTopBrands(
         sort_by,
         parseInt(limit)
       );
@@ -273,7 +273,7 @@ class BrandController {
 
       return successResponse(
         res,
-        { brands, count: brands.length },
+        { brands, count: total },
         'Top brands retrieved successfully'
       );
     } catch (error) {
@@ -290,13 +290,13 @@ class BrandController {
     try {
       const { country } = req.params;
 
-      const brands = await this.brandService.getBrandsByCountry(country);
+      const { brands, total } = await this.brandService.getBrandsByCountry(country);
 
       logger.info('Brands by country retrieved', { country, count: brands.length });
 
       return successResponse(
         res,
-        { brands, count: brands.length },
+        { brands, count: total },
         `Brands from ${country} retrieved successfully`
       );
     } catch (error) {
@@ -334,7 +334,7 @@ class BrandController {
     try {
       const { source_brand_id, target_brand_id } = req.body;
 
-      const brand = await this.brandService.mergeBrands(
+      const { brand } = await this.brandService.mergeBrands(
         source_brand_id,
         target_brand_id
       );

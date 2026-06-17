@@ -9,8 +9,18 @@ const { logger } = require('../../utils/logger');
 /**
  * Generate products based on platforms and categories
  */
-const generateProducts = (platforms, categories) => {
+const generateProducts = (platforms, categories, brands = []) => {
   const products = [];
+
+  const getBrandIdByName = (brandName) => {
+    if (!brandName || !brands) return null;
+    const cleanName = brandName.toLowerCase().trim();
+    const found = brands.find(b => 
+      b.name.toLowerCase().trim() === cleanName || 
+      b.aliases.some(alias => alias.toLowerCase().trim() === cleanName)
+    );
+    return found ? found._id : null;
+  };
   
   // Mobile phones (Electronics)
   const electronicsCategory = categories.find(c => c.name === 'Electronics');
@@ -106,6 +116,7 @@ const generateProducts = (platforms, categories) => {
       ...product,
       platform_id: platform._id,
       platform_name: platform.name,
+      brand_id: getBrandIdByName(product.brand),
       category_id: electronicsCategory._id,
       category_name: electronicsCategory.name,
       subcategory_id: mobilesSubcategory._id,
@@ -178,6 +189,7 @@ const generateProducts = (platforms, categories) => {
       ...product,
       platform_id: platform._id,
       platform_name: platform.name,
+      brand_id: getBrandIdByName(product.brand),
       category_id: electronicsCategory._id,
       category_name: electronicsCategory.name,
       subcategory_id: laptopsSubcategory._id,
@@ -222,6 +234,7 @@ const generateProducts = (platforms, categories) => {
       ...product,
       platform_id: platform._id,
       platform_name: platform.name,
+      brand_id: getBrandIdByName(product.brand),
       category_id: fashionCategory._id,
       category_name: fashionCategory.name,
       subcategory_id: mensClothingSubcategory._id,
@@ -234,7 +247,7 @@ const generateProducts = (platforms, categories) => {
   return products;
 };
 
-const seedProducts = async (platforms, categories) => {
+const seedProducts = async (platforms, categories, brands) => {
   try {
     logger.info('🌱 Seeding products...');
 
@@ -242,10 +255,26 @@ const seedProducts = async (platforms, categories) => {
     await Product.deleteMany({});
 
     // Generate and insert products
-    const products = generateProducts(platforms, categories);
+    const products = generateProducts(platforms, categories, brands);
     const createdProducts = await Product.insertMany(products);
 
     logger.info(`✅ Successfully seeded ${createdProducts.length} products`);
+
+    // Count products per brand and update Brand documents in the database
+    const brandCounts = {};
+    for (const p of createdProducts) {
+      if (p.brand_id) {
+        const idStr = p.brand_id.toString();
+        brandCounts[idStr] = (brandCounts[idStr] || 0) + 1;
+      }
+    }
+
+    const Brand = require('../../models/brand.model');
+    for (const [brandId, count] of Object.entries(brandCounts)) {
+      await Brand.findByIdAndUpdate(brandId, { $set: { product_count: count } });
+      logger.info(`   Updated brand product count for ${brandId} to ${count}`);
+    }
+
     return createdProducts;
   } catch (error) {
     logger.error('Error seeding products:', error);
