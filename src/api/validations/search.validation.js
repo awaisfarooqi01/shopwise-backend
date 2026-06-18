@@ -38,6 +38,9 @@ const globalSearchSchema = Joi.object({
       'number.min': 'Limit must be at least 1',
       'number.max': 'Limit cannot exceed 100',
     }),
+    semantic: Joi.any().optional().messages({
+      'any.only': 'Semantic search parameter is optional',
+    }),
   }).or('q', 'query').messages({
     'object.missing': 'Search query is required',
   }),

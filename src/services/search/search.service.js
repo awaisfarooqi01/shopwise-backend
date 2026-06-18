@@ -9,6 +9,7 @@ const { ValidationError } = require('../../errors');
 const { ERROR_CODES } = require('../../constants/error-codes');
 const { logger } = require('../../utils/logger');
 const mongoose = require('mongoose');
+const { generateEmbedding } = require('../../utils/embeddings');
 
 class SearchService {
   /**
@@ -27,6 +28,7 @@ class SearchService {
         max_price,
         page = 1,
         limit = 20,
+        semantic,
       } = searchParams;      // Validate search query
       if (!query || query.trim().length < 2) {
         throw new ValidationError(
@@ -43,11 +45,35 @@ class SearchService {
       if (min_price) filters.minPrice = parseFloat(min_price);
       if (max_price) filters.maxPrice = parseFloat(max_price);
 
-      // Search products - pass query as first param, filters as second
-      const results = await productRepository.search(query.trim(), filters, {
-        page: parseInt(page),
-        limit: parseInt(limit),
-      });
+      // Search products
+      let results;
+      const isSemantic = semantic === 'true' || semantic === true;
+
+      if (isSemantic) {
+        logger.info(`Performing semantic vector search for query: "${query}"`);
+        try {
+          const queryVector = await generateEmbedding(query.trim());
+          if (queryVector && queryVector.length === 384) {
+            results = await productRepository.searchSemantic(queryVector, filters, {
+              page: parseInt(page),
+              limit: parseInt(limit),
+            });
+            results.query = query.trim();
+          } else {
+            logger.warn('Failed to generate search vector, falling back to keyword search.');
+          }
+        } catch (embedError) {
+          logger.error('Error generating embedding during query, falling back:', embedError.message);
+        }
+      }
+
+      if (!results) {
+        // Fallback to standard text search
+        results = await productRepository.search(query.trim(), filters, {
+          page: parseInt(page),
+          limit: parseInt(limit),
+        });
+      }
 
       // Save search history if user is authenticated
       if (userId) {

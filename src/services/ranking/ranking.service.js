@@ -15,6 +15,7 @@ const { ERROR_CODES } = require("../../constants/error-codes");
 const { logger } = require("../../utils/logger");
 const mongoose = require("mongoose");
 const searchHistoryRepository = require("../../repositories/search-history.repository");
+const { generateEmbedding } = require("../../utils/embeddings");
 
 const MAX_PRODUCTS = 200;
 
@@ -49,92 +50,272 @@ class RankingService {
       filters = {},
       sorting = { field: "relevance", order: "desc" },
       limit,
+      page = 1,
       weightMethod = "default",
       weights,
+      semantic,
     } = payload || {};
 
     if (!query || typeof query !== "string") {
       throw new ValidationError("Validation failed", { query: "Query is required" });
     }
 
-    const safeLimit = Math.min(Number(limit) || 150, MAX_PRODUCTS);
+    const pageNum = Math.max(1, parseInt(page) || 1);
+    const limitNum = Math.max(1, parseInt(limit) || 20);
+    const safeLimit = MAX_PRODUCTS; // Always retrieve up to MAX_PRODUCTS (200) for a proper TOPSIS candidate pool
     const normalizedFilters = this._normalizeFilters(filters);
     const sortBy = sorting?.field || "relevance";
     const order = sorting?.order || "desc";
 
-    // Search + filters + pre-ranking sort + limit(≤200)
-    const searchResults = await this.productRepository.search(query, normalizedFilters, {
-      page: 1,
-      limit: safeLimit,
-      sortBy,
-      order,
-    });
+    // Build database filters, excluding checkbox facets
+    const dbFilters = { ...normalizedFilters };
+    delete dbFilters.brand;
+    delete dbFilters.brandId;
+    delete dbFilters.platform;
+    delete dbFilters.platformIds;
+    delete dbFilters.category;
+
+    let searchResults;
+    const isSemantic = semantic === "true" || semantic === true;
+    let queryVector = null;
+
+    if (isSemantic) {
+      logger.info(`Performing semantic vector search in ranking service for: "${query}"`);
+      try {
+        queryVector = await generateEmbedding(query.trim());
+        if (queryVector && queryVector.length === 384) {
+          searchResults = await this.productRepository.searchSemantic(queryVector, dbFilters, {
+            page: 1,
+            limit: safeLimit,
+            sortBy,
+            order,
+          });
+        } else {
+          logger.warn("Failed to generate search vector in ranking service, falling back to keyword search.");
+        }
+      } catch (embedError) {
+        logger.error("Error generating embedding during ranking query, falling back:", embedError.message);
+      }
+    }
+
+    if (!searchResults) {
+      // Search + filters + pre-ranking sort + limit(≤200)
+      searchResults = await this.productRepository.search(query, dbFilters, {
+        page: 1,
+        limit: safeLimit,
+        sortBy,
+        order,
+      });
+    }
 
     const products = Array.isArray(searchResults?.products) ? searchResults.products : [];
     const enrichedProducts = products.map((product) => this._ensureComputedScores(product));
 
-    // Build decision matrix from precomputed criteria (or fallback compute)
-    const matrix = this._buildDecisionMatrix(enrichedProducts);
+    // 1. Calculate facet counts from the unfiltered candidate pool (enrichedProducts)
+    // Brands
+    const brandMap = new Map();
+    for (const p of enrichedProducts) {
+      const brandName = p.brand;
+      if (brandName) {
+        const normBrand = brandName.trim();
+        if (normBrand) {
+          const key = normBrand.toLowerCase();
+          if (!brandMap.has(key)) {
+            brandMap.set(key, { name: normBrand, count: 0 });
+          }
+          brandMap.get(key).count++;
+        }
+      }
+    }
+    const brandCounts = Array.from(brandMap.values()).sort((a, b) => b.count - a.count);
 
-    // Weights
-    const resolvedWeights = this._resolveWeights(weightMethod, weights, matrix);
-    const normalizedWeights = this.weightsService.normalizeCustomWeights(resolvedWeights);
-    const weightsArray = this.weightsService.toArray(normalizedWeights);
+    // Platforms
+    const platformMap = new Map();
+    for (const p of enrichedProducts) {
+      const platformId = p.platform_id?._id ? String(p.platform_id._id) : (p.platform_id ? String(p.platform_id) : null);
+      const platformName = p.platform_id?.name || p.platform_name || null;
+      if (platformId && platformName) {
+        if (!platformMap.has(platformId)) {
+          platformMap.set(platformId, { id: platformId, name: platformName, count: 0 });
+        }
+        platformMap.get(platformId).count++;
+      }
+    }
+    const platformCounts = Array.from(platformMap.values());
 
-    // TOPSIS
-    const { scores } = topsis(matrix, weightsArray, CRITERIA_TYPES);
+    // Categories
+    const categoryMap = new Map();
+    for (const p of enrichedProducts) {
+      const categoryId = p.category_id?._id ? String(p.category_id._id) : (p.category_id ? String(p.category_id) : null);
+      const categoryName = p.category_id?.name || p.category_name || null;
+      if (categoryId && categoryName) {
+        if (!categoryMap.has(categoryId)) {
+          categoryMap.set(categoryId, { _id: categoryId, name: categoryName, count: 0 });
+        }
+        categoryMap.get(categoryId).count++;
+      } else if (categoryName) {
+        const key = categoryName.trim().toLowerCase();
+        if (!categoryMap.has(key)) {
+          categoryMap.set(key, { _id: categoryName, name: categoryName, count: 0 });
+        }
+        categoryMap.get(key).count++;
+      }
+    }
+    const categoryCounts = Array.from(categoryMap.values()).sort((a, b) => b.count - a.count);
 
-    // Explain
-    const averages = this.explanationService.calculateBatchAverages(enrichedProducts);
+    // Price range
+    let minPrice = Number.POSITIVE_INFINITY;
+    let maxPrice = 0;
+    for (const p of enrichedProducts) {
+      const price = p.sale_price ?? p.price;
+      if (typeof price === "number") {
+        minPrice = Math.min(minPrice, price);
+        maxPrice = Math.max(maxPrice, price);
+      }
+    }
+    const priceRange = {
+      min: Number.isFinite(minPrice) ? minPrice : 0,
+      max: maxPrice > 0 ? maxPrice : 1000000,
+    };
 
-    const ranked = enrichedProducts.map((p, idx) => {
-      const score = Number(scores[idx]) || 0;
-      const computedScores = p.computed_scores;
-      const explanationData = this.explanationService.buildExplanation(p, averages);
-      const explanation = Array.isArray(explanationData?.tags) && explanationData.tags.length > 0
-        ? explanationData.tags
-        : ["Balanced option"];
+    // Conditions and Availability
+    const conditionsSet = new Set();
+    const availabilitySet = new Set();
+    for (const p of enrichedProducts) {
+      if (p.condition) {
+        conditionsSet.add(p.condition);
+      }
+      if (p.availability) {
+        availabilitySet.add(p.availability);
+      }
+    }
 
-      const valueScore = computedScores.totalCost > 0
-        ? computedScores.qualityIndex / computedScores.totalCost
-        : 0;
+    // 2. Filter candidate pool in memory based on active checkbox filters
+    const activeBrands = normalizedFilters.brand
+      ? normalizedFilters.brand.split(',').filter(Boolean).map(b => b.trim().toLowerCase())
+      : [];
 
-      const confidence = Math.min((Number(p.review_count) || 0) / 100, 1);
+    const activePlatforms = Array.isArray(normalizedFilters.platformIds)
+      ? normalizedFilters.platformIds.map(p => String(p).toLowerCase())
+      : (normalizedFilters.platform
+          ? normalizedFilters.platform.split(',').filter(Boolean).map(p => String(p).toLowerCase())
+          : []);
 
-      return {
-        id: String(p._id),
-        name: p.name,
-        score,
-        image_url: this._extractImageUrl(p),
-        product_url: p.original_url || null,
-        computed_scores: {
-          totalCost: computedScores.totalCost,
-          qualityIndex: computedScores.qualityIndex,
-          trust: computedScores.trust,
-          convenience: computedScores.convenience,
-        },
-        valueScore,
-        confidence,
-        explanation,
-        platform_id: p.platform_id?._id ? String(p.platform_id._id) : (p.platform_id ? String(p.platform_id) : null),
-        platform_name: p.platform_id?.name || p.platform_name || null,
-        price: p.price,
-        sale_price: p.sale_price || null,
-        average_rating: p.average_rating || 0,
-        review_count: p.review_count || 0,
-        availability: p.availability,
-        condition: p.condition,
-      };
+    const activeCategories = normalizedFilters.category
+      ? normalizedFilters.category.split(',').filter(Boolean).map(c => c.trim().toLowerCase())
+      : [];
+
+    const filteredProducts = enrichedProducts.filter((p) => {
+      // Brand Filter
+      if (activeBrands.length > 0) {
+        const productBrand = String(p.brand || "").trim().toLowerCase();
+        if (!activeBrands.includes(productBrand)) {
+          return false;
+        }
+      }
+
+      // Platform Filter
+      if (activePlatforms.length > 0) {
+        const platformId = p.platform_id?._id ? String(p.platform_id._id).toLowerCase() : (p.platform_id ? String(p.platform_id).toLowerCase() : "");
+        const platformName = String(p.platform_id?.name || p.platform_name || "").trim().toLowerCase();
+        const matchesPlatform = activePlatforms.includes(platformId) || activePlatforms.includes(platformName);
+        if (!matchesPlatform) {
+          return false;
+        }
+      }
+
+      // Category Filter
+      if (activeCategories.length > 0) {
+        const categoryId = p.category_id?._id ? String(p.category_id._id).toLowerCase() : (p.category_id ? String(p.category_id).toLowerCase() : "");
+        const categoryName = String(p.category_id?.name || p.category_name || "").trim().toLowerCase();
+        const matchesCategory = activeCategories.includes(categoryId) || activeCategories.includes(categoryName);
+        if (!matchesCategory) {
+          return false;
+        }
+      }
+
+      return true;
     });
 
-    ranked.sort((a, b) => (b?.score || 0) - (a?.score || 0));
+    // 3. Run TOPSIS ranking on the filtered subset of products
+    let rankedWithRank = [];
+    let resolvedWeights = {};
+    let normalizedWeights = {};
+    const totalItems = filteredProducts.length;
 
-    const rankedWithRank = ranked.map((product, index) => ({
-      ...product,
-      rank: index + 1,
-    }));
+    if (filteredProducts.length > 0) {
+      // Build decision matrix
+      const matrix = this._buildDecisionMatrix(filteredProducts);
 
-    const platforms = this._extractPlatforms(enrichedProducts);
+      // Weights
+      resolvedWeights = this._resolveWeights(weightMethod, weights, matrix);
+      normalizedWeights = this.weightsService.normalizeCustomWeights(resolvedWeights);
+      const weightsArray = this.weightsService.toArray(normalizedWeights);
+
+      // TOPSIS
+      const { scores } = topsis(matrix, weightsArray, CRITERIA_TYPES);
+
+      // Explain
+      const averages = this.explanationService.calculateBatchAverages(filteredProducts);
+
+      const ranked = filteredProducts.map((p, idx) => {
+        const score = Number(scores[idx]) || 0;
+        const computedScores = p.computed_scores;
+        const explanationData = this.explanationService.buildExplanation(p, averages);
+        const explanation = Array.isArray(explanationData?.tags) && explanationData.tags.length > 0
+          ? explanationData.tags
+          : ["Balanced option"];
+
+        const valueScore = computedScores.totalCost > 0
+          ? computedScores.qualityIndex / computedScores.totalCost
+          : 0;
+
+        const confidence = Math.min((Number(p.review_count) || 0) / 100, 1);
+
+        return {
+          id: String(p._id),
+          name: p.name,
+          score,
+          image_url: this._extractImageUrl(p),
+          product_url: p.original_url || null,
+          computed_scores: {
+            totalCost: computedScores.totalCost,
+            qualityIndex: computedScores.qualityIndex,
+            trust: computedScores.trust,
+            convenience: computedScores.convenience,
+          },
+          valueScore,
+          confidence,
+          explanation,
+          platform_id: p.platform_id?._id ? String(p.platform_id._id) : (p.platform_id ? String(p.platform_id) : null),
+          platform_name: p.platform_id?.name || p.platform_name || null,
+          price: p.price,
+          sale_price: p.sale_price || null,
+          average_rating: p.average_rating || 0,
+          review_count: p.review_count || 0,
+          availability: p.availability,
+          condition: p.condition,
+          brand: p.brand || null,
+          category_id: p.category_id?._id ? String(p.category_id._id) : (p.category_id ? String(p.category_id) : null),
+          category_name: p.category_id?.name || p.category_name || null,
+        };
+      });
+
+      ranked.sort((a, b) => (b?.score || 0) - (a?.score || 0));
+
+      rankedWithRank = ranked.map((product, index) => ({
+        ...product,
+        rank: index + 1,
+      }));
+    } else {
+      // Fallback weights
+      resolvedWeights = this._resolveWeights(weightMethod, weights, []);
+      normalizedWeights = this.weightsService.normalizeCustomWeights(resolvedWeights);
+    }
+
+    // Apply pagination slicing
+    const startIndex = (pageNum - 1) * limitNum;
+    const paginatedProducts = rankedWithRank.slice(startIndex, startIndex + limitNum);
 
     // Save search history if user is authenticated
     if (userId) {
@@ -143,7 +324,7 @@ class RankingService {
           brand: normalizedFilters.brand || null,
           min_price: normalizedFilters.minPrice ? parseFloat(normalizedFilters.minPrice) : null,
           max_price: normalizedFilters.maxPrice ? parseFloat(normalizedFilters.maxPrice) : null,
-          results_count: rankedWithRank.length,
+          results_count: totalItems,
         };
 
         if (normalizedFilters.category) {
@@ -161,27 +342,34 @@ class RankingService {
           timestamp: new Date(),
         });
       } catch (historyError) {
-        // Don't fail the request if search history save fails
         logger.error("Error saving search history in RankingService:", historyError);
       }
     }
 
     return {
-      products: rankedWithRank,
+      products: paginatedProducts,
       meta: {
-        platforms,
+        platforms: platformCounts,
+        brands: brandCounts,
+        categories: categoryCounts,
+        priceRange,
+        price_range: priceRange,
+        conditions: Array.from(conditionsSet),
+        availability: Array.from(availabilitySet),
         query,
         sorting: { field: sortBy, order },
         filters: normalizedFilters,
-        limit: safeLimit,
-        total: rankedWithRank.length,
+        limit: limitNum,
+        total: totalItems,
         weightMethod,
         weights: normalizedWeights,
         criteria: this.weightsService.getCriteriaKeys(),
       },
       pagination: {
-        limit: safeLimit,
-        total: rankedWithRank.length,
+        page: pageNum,
+        limit: limitNum,
+        total: totalItems,
+        pages: Math.ceil(totalItems / limitNum),
       },
     };
   }

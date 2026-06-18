@@ -72,12 +72,14 @@ const rankingSearchSchema = Joi.object({
     filters: rankingFiltersSchema.default({}),
     sorting: sortingSchema,
     limit: Joi.number().integer().min(1).max(200).default(150),
+    page: Joi.number().integer().min(1).optional().default(1),
     weightMethod: Joi.string().valid("default", "custom", "critic").default("default"),
     weights: criteriaWeightsSchema.when("weightMethod", {
       is: "custom",
       then: criteriaWeightsSchema.required(),
       otherwise: criteriaWeightsSchema.optional(),
     }),
+    semantic: Joi.boolean().optional(),
   }).required(),
 });
 

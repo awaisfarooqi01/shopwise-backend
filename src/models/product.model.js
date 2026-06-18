@@ -228,6 +228,10 @@ const productSchema = new mongoose.Schema(
       top_complaints: [String],
       last_analyzed_at: { type: Date },
     },
+    vector_embeddings: {
+      type: [Number],
+      required: false,
+    },
   },
   {
     timestamps: true,

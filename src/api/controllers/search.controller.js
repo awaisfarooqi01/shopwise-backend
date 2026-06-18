@@ -26,6 +26,7 @@ class SearchController {
         max_price: req.query.max_price,
         page: req.query.page,
         limit: req.query.limit,
+        semantic: req.query.semantic,
       };
 
       // Get user ID if authenticated (optional)

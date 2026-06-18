@@ -2,7 +2,8 @@
   "name": "shopwise-backend",
   "version": "1.0.0",
   "description": "REST API backend for ShopWise AI shopping assistant platform",
-  "main": "src/server.js",  "scripts": {
+  "main": "src/server.js",
+  "scripts": {
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
     "test": "jest --detectOpenHandles",
@@ -35,6 +36,7 @@
     "npm": ">=9.0.0"
   },
   "dependencies": {
+    "@xenova/transformers": "^2.17.2",
     "axios": "^1.6.0",
     "bcryptjs": "^2.4.3",
     "bull": "^4.11.5",

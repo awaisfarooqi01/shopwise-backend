@@ -158,7 +158,11 @@ class ProductRepository {
       }
 
       if (filters.brand) {
-        query.brand = new RegExp(filters.brand, 'i');
+        const brandsList = filters.brand.split(',').filter(Boolean).map(b => b.trim());
+        if (brandsList.length > 0) {
+          const brandRegexes = brandsList.map(b => new RegExp(`^${b}$`, 'i'));
+          query.brand = { $in: brandRegexes };
+        }
       }
 
       if (filters.brandId) {
@@ -275,6 +279,390 @@ class ProductRepository {
         'Error searching products',
         ERROR_CODES.DATABASE_ERROR
       );
+    }
+  }
+
+  /**
+   * Search products using vector embeddings (semantic search)
+   * @param {Array<number>} queryVector - 384 dimensions vector
+   * @param {Object} filters - Filtering options
+   * @param {Object} options - Pagination options
+   * @returns {Promise<Object>} Search results
+   */
+  async searchSemantic(queryVector, filters = {}, options = {}) {
+    try {
+      const {
+        page = 1,
+        limit = 20,
+        sortBy = 'relevance',
+        order = 'desc',
+      } = options;
+
+      const skip = (page - 1) * limit;
+      const sortOrder = order === 'asc' ? 1 : -1;
+
+      // Build filters for subsequent $match stage
+      const matchStage = { is_active: true };
+
+      if (filters.category) {
+        if (mongoose.Types.ObjectId.isValid(filters.category)) {
+          matchStage.category_id = new mongoose.Types.ObjectId(filters.category);
+        } else {
+          matchStage.category_name = new RegExp(filters.category, 'i');
+        }
+      }
+
+      if (filters.brand) {
+        const brandsList = filters.brand.split(',').filter(Boolean).map(b => b.trim());
+        if (brandsList.length > 0) {
+          const brandRegexes = brandsList.map(b => new RegExp(`^${b}$`, 'i'));
+          matchStage.brand = { $in: brandRegexes };
+        }
+      }
+
+      if (filters.brandId) {
+        if (mongoose.Types.ObjectId.isValid(filters.brandId)) {
+          matchStage.brand_id = new mongoose.Types.ObjectId(filters.brandId);
+        }
+      }
+
+      if (filters.platform) {
+        matchStage.platform_name = filters.platform;
+      }
+
+      if (Array.isArray(filters.platformIds) && filters.platformIds.length > 0) {
+        const validPlatformIds = filters.platformIds
+          .filter((id) => mongoose.Types.ObjectId.isValid(id))
+          .map((id) => new mongoose.Types.ObjectId(id));
+
+        if (validPlatformIds.length > 0) {
+          matchStage.platform_id = { $in: validPlatformIds };
+        }
+      }
+
+      const minPrice = filters.minPrice ?? filters.priceMin;
+      const maxPrice = filters.maxPrice ?? filters.priceMax;
+      if (minPrice || maxPrice) {
+        matchStage.price = {};
+        if (minPrice) matchStage.price.$gte = Number(minPrice);
+        if (maxPrice) matchStage.price.$lte = Number(maxPrice);
+      }
+
+      if (filters.availability) {
+        matchStage.availability = filters.availability;
+      }
+
+      if (filters.condition) {
+        matchStage.condition = filters.condition;
+      }
+
+      if (filters.ratingMin) {
+        matchStage.average_rating = { $gte: Number(filters.ratingMin) };
+      }
+
+      if (filters.ratingMax) {
+        matchStage.average_rating = matchStage.average_rating || {};
+        matchStage.average_rating.$lte = Number(filters.ratingMax);
+      }
+
+      if (filters.reviewCountMin) {
+        matchStage.review_count = { $gte: Number(filters.reviewCountMin) };
+      }
+
+      // Build sort
+      let sort = {};
+      if (sortBy === 'relevance') {
+        sort = { score: -1 }; // Sort by cosine similarity searchScore
+      } else if (sortBy === 'price') {
+        sort = { price: sortOrder };
+      } else if (sortBy === 'rating' || sortBy === 'average_rating') {
+        sort = { average_rating: sortOrder };
+      } else if (sortBy === 'reviewCount' || sortBy === 'review_count') {
+        sort = { review_count: sortOrder };
+      } else if (sortBy === 'name') {
+        sort = { name: sortOrder };
+      } else if (sortBy === 'totalCost') {
+        sort = { 'computed_scores.totalCost': sortOrder };
+      } else if (sortBy === 'qualityIndex') {
+        sort = { 'computed_scores.qualityIndex': sortOrder };
+      } else if (sortBy === 'trust') {
+        sort = { 'computed_scores.trust': sortOrder };
+      } else if (sortBy === 'convenience') {
+        sort = { 'computed_scores.convenience': sortOrder };
+      } else if (sortBy === 'createdAt' || sortBy === 'newest') {
+        sort = { createdAt: sortOrder };
+      } else if (sortBy === 'discount') {
+        sort = { sale_percentage: sortOrder };
+      } else if (sortBy === 'popularity') {
+        sort = { review_count: sortOrder };
+      } else {
+        sort = { [sortBy]: sortOrder };
+      }
+
+      // MongoDB Aggregation Pipeline
+      const pipeline = [
+        {
+          $vectorSearch: {
+            index: "vector_index",
+            path: "vector_embeddings",
+            queryVector: queryVector,
+            numCandidates: 200, // Look at top 200 vectors
+            limit: 100 // Pass top 100 vectors to $match stage
+          }
+        },
+        {
+          $match: matchStage
+        },
+        {
+          $addFields: {
+            score: { $meta: "vectorSearchScore" }
+          }
+        },
+        {
+          $sort: sort
+        }
+      ];
+
+      // Execute pipeline
+      const allResults = await Product.aggregate(pipeline);
+      
+      // Populate references
+      const populatedResults = await Product.populate(allResults, [
+        { path: 'platform_id', select: 'name logo trust_score' },
+        { path: 'category_id', select: 'name' }
+      ]);
+
+      const paginatedProducts = populatedResults.slice(skip, skip + limit);
+      const totalCount = populatedResults.length;
+
+      return {
+        resultsCount: totalCount,
+        products: paginatedProducts,
+        pagination: {
+          currentPage: page,
+          totalPages: Math.ceil(totalCount / limit),
+          totalItems: totalCount,
+          itemsPerPage: limit,
+          hasNext: page < Math.ceil(totalCount / limit),
+          hasPrev: page > 1,
+        },
+      };
+    } catch (error) {
+      logger.error('Error executing semantic vector search:', error);
+      throw new DatabaseError(
+        'Error executing semantic search',
+        ERROR_CODES.DATABASE_ERROR
+      );
+    }
+  }
+
+  /**
+   * Get product counts grouped by platform, matching all filters except platform filters.
+   * Used for facet counting on the search page.
+   * @param {string} searchQuery - Search query text
+   * @param {Array<number>} queryVector - Optional search vector for semantic search
+   * @param {Object} filters - Search filters (excluding platform filters)
+   * @param {boolean} isSemantic - Whether semantic search is active
+   * @returns {Promise<Array>} Platform counts list
+   */
+  async getPlatformCounts(searchQuery, queryVector, filters = {}, isSemantic = false) {
+    try {
+      const matchStage = { is_active: true };
+
+      if (filters.category) {
+        if (mongoose.Types.ObjectId.isValid(filters.category)) {
+          matchStage.category_id = new mongoose.Types.ObjectId(filters.category);
+        } else {
+          matchStage.category_name = new RegExp(filters.category, 'i');
+        }
+      }
+
+      if (filters.brand) {
+        matchStage.brand = new RegExp(filters.brand, 'i');
+      }
+
+      if (filters.brandId) {
+        if (mongoose.Types.ObjectId.isValid(filters.brandId)) {
+          matchStage.brand_id = new mongoose.Types.ObjectId(filters.brandId);
+        }
+      }
+
+      const minPrice = filters.minPrice ?? filters.priceMin;
+      const maxPrice = filters.maxPrice ?? filters.priceMax;
+      if (minPrice || maxPrice) {
+        matchStage.price = {};
+        if (minPrice) matchStage.price.$gte = Number(minPrice);
+        if (maxPrice) matchStage.price.$lte = Number(maxPrice);
+      }
+
+      if (filters.availability) {
+        matchStage.availability = filters.availability;
+      }
+
+      if (filters.condition) {
+        matchStage.condition = filters.condition;
+      }
+
+      if (filters.ratingMin) {
+        matchStage.average_rating = { $gte: Number(filters.ratingMin) };
+      }
+
+      if (filters.ratingMax) {
+        matchStage.average_rating = matchStage.average_rating || {};
+        matchStage.average_rating.$lte = Number(filters.ratingMax);
+      }
+
+      if (filters.reviewCountMin) {
+        matchStage.review_count = { $gte: Number(filters.reviewCountMin) };
+      }
+
+      const pipeline = [];
+      if (isSemantic && Array.isArray(queryVector) && queryVector.length === 384) {
+        pipeline.push({
+          $vectorSearch: {
+            index: "vector_index",
+            path: "vector_embeddings",
+            queryVector: queryVector,
+            numCandidates: 200,
+            limit: 200
+          }
+        });
+      } else {
+        matchStage.$text = { $search: searchQuery };
+      }
+
+      pipeline.push({ $match: matchStage });
+      pipeline.push({
+        $group: {
+          _id: "$platform_id",
+          count: { $sum: 1 }
+        }
+      });
+
+      const results = await Product.aggregate(pipeline);
+      
+      const populated = await Product.populate(results.map(r => ({ platform_id: r._id, count: r.count })), {
+        path: 'platform_id',
+        select: 'name'
+      });
+
+      return populated
+        .map(p => ({
+          id: p.platform_id?._id ? String(p.platform_id._id) : null,
+          name: p.platform_id?.name || null,
+          count: p.count || 0
+        }))
+        .filter(p => p.id);
+    } catch (error) {
+      logger.error('Error getting platform counts:', error);
+      return [];
+    }
+  }
+
+  /**
+   * Get product counts grouped by brand, matching all filters except brand filters.
+   * Used for facet counting on the search page.
+   * @param {string} searchQuery - Search query text
+   * @param {Array<number>} queryVector - Optional search vector for semantic search
+   * @param {Object} filters - Search filters (excluding brand filters)
+   * @param {boolean} isSemantic - Whether semantic search is active
+   * @returns {Promise<Array>} Brand counts list
+   */
+  async getBrandCounts(searchQuery, queryVector, filters = {}, isSemantic = false) {
+    try {
+      const matchStage = { is_active: true };
+
+      if (filters.category) {
+        if (mongoose.Types.ObjectId.isValid(filters.category)) {
+          matchStage.category_id = new mongoose.Types.ObjectId(filters.category);
+        } else {
+          matchStage.category_name = new RegExp(filters.category, 'i');
+        }
+      }
+
+      if (filters.platform) {
+        matchStage.platform_name = filters.platform;
+      }
+
+      if (Array.isArray(filters.platformIds) && filters.platformIds.length > 0) {
+        const validPlatformIds = filters.platformIds
+          .filter((id) => mongoose.Types.ObjectId.isValid(id))
+          .map((id) => new mongoose.Types.ObjectId(id));
+
+        if (validPlatformIds.length > 0) {
+          matchStage.platform_id = { $in: validPlatformIds };
+        }
+      }
+
+      const minPrice = filters.minPrice ?? filters.priceMin;
+      const maxPrice = filters.maxPrice ?? filters.priceMax;
+      if (minPrice || maxPrice) {
+        matchStage.price = {};
+        if (minPrice) matchStage.price.$gte = Number(minPrice);
+        if (maxPrice) matchStage.price.$lte = Number(maxPrice);
+      }
+
+      if (filters.availability) {
+        matchStage.availability = filters.availability;
+      }
+
+      if (filters.condition) {
+        matchStage.condition = filters.condition;
+      }
+
+      if (filters.ratingMin) {
+        matchStage.average_rating = { $gte: Number(filters.ratingMin) };
+      }
+
+      if (filters.ratingMax) {
+        matchStage.average_rating = matchStage.average_rating || {};
+        matchStage.average_rating.$lte = Number(filters.ratingMax);
+      }
+
+      if (filters.reviewCountMin) {
+        matchStage.review_count = { $gte: Number(filters.reviewCountMin) };
+      }
+
+      const pipeline = [];
+      if (isSemantic && Array.isArray(queryVector) && queryVector.length === 384) {
+        pipeline.push({
+          $vectorSearch: {
+            index: "vector_index",
+            path: "vector_embeddings",
+            queryVector: queryVector,
+            numCandidates: 200,
+            limit: 200
+          }
+        });
+      } else {
+        matchStage.$text = { $search: searchQuery };
+      }
+
+      pipeline.push({ $match: matchStage });
+      pipeline.push({
+        $group: {
+          _id: "$brand",
+          count: { $sum: 1 }
+        }
+      });
+      pipeline.push({
+        $match: {
+          _id: { $nin: [null, ''] }
+        }
+      });
+      pipeline.push({
+        $sort: { count: -1 }
+      });
+
+      const results = await Product.aggregate(pipeline);
+      
+      return results.map(r => ({
+        name: r._id,
+        count: r.count
+      }));
+    } catch (error) {
+      logger.error('Error getting brand counts:', error);
+      return [];
     }
   }
 
