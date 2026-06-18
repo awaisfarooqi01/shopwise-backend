@@ -16,6 +16,7 @@ const categoryMappingRoutes = require('./category-mapping.routes');
 const rankingRoutes = require('./ranking.routes');
 const alertRoutes = require('./alert.routes');
 const wishlistRoutes = require('./wishlist.routes');
+const notificationRoutes = require('./notification.routes');
 
 const router = express.Router();
 
@@ -42,5 +43,6 @@ router.use('/category-mappings', categoryMappingRoutes);
 router.use('/ranking', rankingRoutes);
 router.use('/alerts', alertRoutes);
 router.use('/wishlist', wishlistRoutes);
+router.use('/notifications', notificationRoutes);
 
 module.exports = router;
