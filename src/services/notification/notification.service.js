@@ -115,6 +115,93 @@ class NotificationService {
       throw error;
     }
   }
+
+  /**
+   * Evaluates all active alerts against current product prices and stock statuses
+   * @returns {Promise<Object>} Triggered alerts counts
+   */
+  async checkActivePriceAlerts() {
+    try {
+      const Alert = mongoose.model('Alert');
+      const Notification = mongoose.model('Notification');
+
+      logger.info('Fetching active alerts for matching...');
+      const activeAlerts = await Alert.find({ is_active: true })
+        .populate('product_id');
+
+      logger.info(`Found ${activeAlerts.length} active alerts to evaluate.`);
+      let triggeredCount = 0;
+
+      for (const alert of activeAlerts) {
+        const product = alert.product_id;
+        if (!product) {
+          logger.warn(`Product not found for alert ${alert._id}. Skipping.`);
+          continue;
+        }
+
+        let shouldTrigger = false;
+        let notificationType = 'price_drop';
+        let title = 'Alert Triggered';
+        let message = '';
+
+        const currentPrice = Number(product.sale_price ?? product.price) || 0;
+        const availability = String(product.availability || '').toLowerCase();
+
+        if (alert.alert_type === 'price_drop') {
+          const targetPrice = Number(alert.target_price) || 0;
+          if (currentPrice > 0 && currentPrice <= targetPrice) {
+            shouldTrigger = true;
+            notificationType = 'price_drop';
+            title = 'Price Drop Alert! 📉';
+            message = `Great news! The price of "${product.name}" has dropped to PKR ${currentPrice.toLocaleString()} (your target was PKR ${targetPrice.toLocaleString()}).`;
+          }
+        } else if (alert.alert_type === 'back_in_stock') {
+          const isAvailable = availability === 'in stock' || availability === 'in_stock';
+          if (isAvailable) {
+            shouldTrigger = true;
+            notificationType = 'stock_available';
+            title = 'Back in Stock! 🛒';
+            message = `Good news! "${product.name}" is now back in stock and available for purchase.`;
+          }
+        }
+
+        if (shouldTrigger) {
+          logger.info(`Triggering alert ${alert._id} for user ${alert.user_id} and product "${product.name}"`);
+
+          const notificationData = {
+            user_id: alert.user_id,
+            alert_id: alert._id,
+            type: notificationType,
+            channel: 'push',
+            title,
+            message,
+            data: {
+              product_id: product._id.toString(),
+              product_name: product.name,
+              current_price: currentPrice,
+              target_price: alert.target_price || 0,
+            },
+            sent_at: new Date(),
+            delivered: false,
+          };
+
+          await Notification.create(notificationData);
+
+          // Update alert to inactive
+          alert.is_active = false;
+          alert.triggered_at = new Date();
+          await alert.save();
+
+          triggeredCount++;
+        }
+      }
+
+      return { triggeredCount };
+    } catch (error) {
+      logger.error('Error in checkActivePriceAlerts service:', error);
+      throw error;
+    }
+  }
 }
 
 module.exports = new NotificationService();

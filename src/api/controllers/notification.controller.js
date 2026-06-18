@@ -85,6 +85,21 @@ class NotificationController {
       next(error);
     }
   }
+
+  /**
+   * Scraper Webhook: Trigger active price alert matching checks
+   * POST /api/v1/notifications/check-alerts
+   */
+  async triggerAlertCheck(req, res, next) {
+    try {
+      const result = await notificationService.checkActivePriceAlerts();
+      logger.info('Price drop alerts check completed via API webhook trigger');
+      return successResponse(res, result, 'Price drop alerts check completed successfully');
+    } catch (error) {
+      logger.error('Error in triggerAlertCheck controller:', error);
+      next(error);
+    }
+  }
 }
 
 module.exports = new NotificationController();

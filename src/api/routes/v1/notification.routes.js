@@ -5,11 +5,18 @@
 
 const express = require('express');
 const notificationController = require('../../controllers/notification.controller');
-const { authenticate } = require('../../middlewares/auth.middleware');
+const { authenticate, validateScraperKey } = require('../../middlewares/auth.middleware');
 
 const router = express.Router();
 
-// All notification routes require authentication
+// Webhook route for scraping workers (requires Scraper API Key)
+router.post(
+  '/check-alerts',
+  validateScraperKey,
+  notificationController.triggerAlertCheck.bind(notificationController)
+);
+
+// All subsequent user notification routes require authentication
 router.use(authenticate);
 
 /**

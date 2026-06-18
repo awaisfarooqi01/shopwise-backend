@@ -111,9 +111,28 @@ const authorize = (roles = []) => {
   };
 };
 
+/**
+ * Validate scraper api key webhook token
+ */
+const validateScraperKey = (req, res, next) => {
+  try {
+    const apiKey = req.headers['x-scraper-api-key'];
+    const expectedKey = process.env.SCRAPER_API_KEY || 'shopwise_scraper_secret_key_2026';
+    
+    if (!apiKey || apiKey !== expectedKey) {
+      throw new UnauthorizedError('Invalid or missing Scraper API Key');
+    }
+    
+    next();
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   authenticate,
   requireVerified,
   optionalAuth,
   authorize,
+  validateScraperKey,
 };
