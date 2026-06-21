@@ -87,27 +87,61 @@ class WeightsService {
       throw new Error("CRITIC: matrix columns must match criteria count (4)");
     }
 
-    // Column means
+    // Min-Max Scale the decision matrix columns to the range [0, 1] before calculations
+    const minMax = [];
+    for (let j = 0; j < n; j += 1) {
+      let min = Infinity;
+      let max = -Infinity;
+      for (let i = 0; i < m; i += 1) {
+        const val = Number(matrix[i][j]) || 0;
+        if (val < min) min = val;
+        if (val > max) max = val;
+      }
+      minMax.push({ min, max });
+    }
+
+    const scaledMatrix = [];
+    for (let i = 0; i < m; i += 1) {
+      scaledMatrix[i] = [];
+      for (let j = 0; j < n; j += 1) {
+        const { min, max } = minMax[j];
+        const range = max - min;
+        
+        if (range <= EPSILON) {
+          scaledMatrix[i][j] = 1.0;
+        } else {
+          const val = Number(matrix[i][j]) || 0;
+          if (j === 0) {
+            // totalCost is a cost criterion (lower is better), invert it
+            scaledMatrix[i][j] = (max - val) / range;
+          } else {
+            // Benefit criteria (higher is better)
+            scaledMatrix[i][j] = (val - min) / range;
+          }
+        }
+      }
+    }
+
+    // Column means (on scaled matrix)
     const means = new Array(n).fill(0);
     for (let j = 0; j < n; j += 1) {
       let sum = 0;
-      for (let i = 0; i < m; i += 1) sum += Number(matrix[i][j]) || 0;
+      for (let i = 0; i < m; i += 1) sum += scaledMatrix[i][j];
       means[j] = sum / m;
     }
 
-    // Std dev
+    // Std dev (on scaled matrix)
     const std = new Array(n).fill(0);
     for (let j = 0; j < n; j += 1) {
       let sumSq = 0;
       for (let i = 0; i < m; i += 1) {
-        const x = Number(matrix[i][j]) || 0;
-        const diff = x - means[j];
+        const diff = scaledMatrix[i][j] - means[j];
         sumSq += diff * diff;
       }
       std[j] = Math.sqrt(sumSq / m);
     }
 
-    // Correlation matrix (Pearson)
+    // Correlation matrix (Pearson on scaled matrix)
     const corr = new Array(n);
     for (let j = 0; j < n; j += 1) {
       corr[j] = new Array(n).fill(0);
@@ -128,8 +162,8 @@ class WeightsService {
 
         let cov = 0;
         for (let i = 0; i < m; i += 1) {
-          const xj = (Number(matrix[i][j]) || 0) - means[j];
-          const xk = (Number(matrix[i][k]) || 0) - means[k];
+          const xj = scaledMatrix[i][j] - means[j];
+          const xk = scaledMatrix[i][k] - means[k];
           cov += xj * xk;
         }
 

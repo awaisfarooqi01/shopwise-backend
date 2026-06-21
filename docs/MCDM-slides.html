@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ShopWise MCDM Ranking Slides & Interactive Sandbox</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-dark: #0B0F19;
+      --card-bg: rgba(17, 24, 39, 0.7);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --primary: #6366F1;
+      --primary-glow: rgba(99, 102, 241, 0.15);
+      --accent-green: #10B981;
+      --accent-amber: #F59E0B;
+      --accent-rose: #EF4444;
+      --text-main: #F3F4F6;
+      --text-muted: #9CA3AF;
+      --transition-speed: 0.4s;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      overflow: hidden;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+    }
+
+    /* Slides Container */
+    .slides-container {
+      flex: 1;
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Individual Slide */
+    .slide {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(20px);
+      transition: opacity var(--transition-speed) ease, 
+                  transform var(--transition-speed) ease,
+                  visibility var(--transition-speed);
+      padding: 3rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      background: radial-gradient(circle at 50% 50%, rgba(17, 24, 39, 0.6) 0%, var(--bg-dark) 100%);
+    }
+
+    .slide.active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .slide-content {
+      width: 100%;
+      max-width: 1200px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    /* Slide Header */
+    .slide-header {
+      margin-bottom: 2rem;
+      border-left: 5px solid var(--primary);
+      padding-left: 1.5rem;
+    }
+
+    .slide-tag {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: var(--primary);
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+
+    .slide-title {
+      font-size: 2.5rem;
+      color: #FFF;
+      line-height: 1.2;
+    }
+
+    /* Grid Layouts */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+    }
+
+    /* Card styling */
+    .glass-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 1rem;
+      padding: 1.5rem;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      transition: transform 0.3s ease, border-color 0.3s ease;
+    }
+
+    .glass-card:hover {
+      border-color: rgba(99, 102, 241, 0.3);
+      transform: translateY(-2px);
+    }
+
+    .glass-card h3 {
+      color: #FFF;
+      margin-bottom: 1rem;
+      font-size: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .glass-card p {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* Navigation Bar */
+    .nav-bar {
+      height: 4rem;
+      background: rgba(17, 24, 39, 0.9);
+      border-top: 1px solid var(--card-border);
+      display: flex;
+      justify-between;
+      align-items: center;
+      padding: 0 3rem;
+      z-index: 100;
+      backdrop-filter: blur(10px);
+    }
+
+    .nav-buttons {
+      display: flex;
+      gap: 1rem;
+    }
+
+    .nav-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+      padding: 0.6rem 1.2rem;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .nav-btn:hover:not(:disabled) {
+      background: var(--primary);
+      border-color: var(--primary);
+      box-shadow: 0 0 15px var(--primary-glow);
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    .slide-progress {
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .progress-bar-container {
+      position: absolute;
+      bottom: 4rem;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.05);
+      z-index: 99;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width var(--transition-speed) ease;
+      box-shadow: 0 0 8px var(--primary);
+    }
+
+    /* Math Formulas and Blocks */
+    .math-block {
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 0.5rem;
+      padding: 1rem;
+      font-family: monospace;
+      color: var(--accent-green);
+      font-size: 0.95rem;
+      margin: 0.8rem 0;
+      border-left: 3px solid var(--accent-green);
+      overflow-x: auto;
+    }
+
+    .cost-text { color: var(--accent-rose); }
+    .benefit-text { color: var(--accent-green); }
+    .highlight-text { color: #FFF; font-weight: 600; }
+
+    /* Tables */
+    .slide-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+      font-size: 0.9rem;
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 0.5rem;
+      overflow: hidden;
+    }
+
+    .slide-table th, .slide-table td {
+      padding: 0.8rem 1rem;
+      text-align: left;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    .slide-table th {
+      background: rgba(255, 255, 255, 0.05);
+      color: #FFF;
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.8rem;
+      letter-spacing: 0.05em;
+    }
+
+    .slide-table tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    /* Title Slide Specifics */
+    .title-slide {
+      text-align: center;
+    }
+    .title-slide h1 {
+      font-size: 4rem;
+      color: #FFF;
+      background: linear-gradient(135deg, #FFF 0%, var(--primary) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 1.5rem;
+      line-height: 1.1;
+      font-weight: 800;
+    }
+    .title-slide p {
+      font-size: 1.5rem;
+      color: var(--text-muted);
+      max-width: 800px;
+      margin: 0 auto 2.5rem;
+      font-weight: 300;
+    }
+
+    /* Sandbox Controls */
+    .sandbox-container {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 2rem;
+      height: 100%;
+    }
+
+    .sandbox-sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .form-group label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-main);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .slider-val {
+      color: var(--primary);
+    }
+
+    .sandbox-select {
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+      padding: 0.8rem;
+      border-radius: 0.5rem;
+      outline: none;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .sandbox-select:focus {
+      border-color: var(--primary);
+    }
+
+    .slider-input {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 3px;
+      background: rgba(255, 255, 255, 0.1);
+      outline: none;
+    }
+
+    .slider-input::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--primary);
+      cursor: pointer;
+      box-shadow: 0 0 10px var(--primary);
+      transition: background 0.1s;
+    }
+
+    .slider-input:disabled::-webkit-slider-thumb {
+      background: var(--text-muted);
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      border-radius: 0.25rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .badge-primary { background: rgba(99, 102, 241, 0.15); color: var(--primary); border: 1px solid rgba(99, 102, 241, 0.3); }
+    .badge-green { background: rgba(16, 185, 129, 0.15); color: var(--accent-green); border: 1px solid rgba(16, 185, 129, 0.3); }
+    .badge-rose { background: rgba(239, 68, 68, 0.15); color: var(--accent-rose); border: 1px solid rgba(239, 68, 68, 0.3); }
+    .badge-amber { background: rgba(245, 158, 11, 0.15); color: var(--accent-amber); border: 1px solid rgba(245, 158, 11, 0.3); }
+
+    /* Sandbox Rank Table */
+    .sandbox-rank-row {
+      transition: all 0.3s ease;
+    }
+    
+    /* Responsive slide zoom */
+    @media (max-height: 800px) {
+      .slide { padding: 1.5rem; }
+      .slide-title { font-size: 2rem; }
+      .glass-card { padding: 1rem; }
+      .math-block { padding: 0.6rem; font-size: 0.85rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Progress Bar -->
+  <div class="progress-bar-container">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+
+  <!-- Slides Container -->
+  <div class="slides-container">
+
+    <!-- Slide 1: Title -->
+    <div class="slide active title-slide" id="slide-0">
+      <div class="slide-content">
+        <div class="slide-tag">ShopWise FYP Presentation</div>
+        <h1>MCDM Ranking Engine</h1>
+        <p>A step-by-step mathematical walkthrough of our multi-criteria product search engine showing Manual Weight Assignment and Automatic CRITIC Weighting.</p>
+        <div style="display: flex; gap: 1rem; justify-content: center;">
+          <span class="badge badge-primary">TOPSIS Algorithm</span>
+          <span class="badge badge-green">CRITIC Weights</span>
+          <span class="badge badge-amber">Pareto Dominance Proof</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 2: The Core Problem -->
+    <div class="slide" id="slide-1">
+      <div class="slide-content">
+        <div class="slide-header">
+          <div class="slide-tag">Problem Formulation</div>
+          <h2 class="slide-title">Why Simple Sorting Fails</h2>
+        </div>
+        <div class="grid-2">
+          <div class="glass-card">
+            <h3>❌ The Single-Criterion Pitfall</h3>
+            <p>Sorting strictly by <strong>Price</strong> pushes broken/terrible items with slow shipping to the top. Sorting strictly by <strong>Rating</strong> highlights overpriced products with only 1 review.</p>
+            <div class="math-block" style="border-left-color: var(--accent-rose); color: var(--accent-rose)">
+              Sort by Price: Product A ($10) Wins (but Delivery takes 30 days)<br>
+              Sort by Rating: Product B (5.0 stars) Wins (but costs $1,500)
+            </div>
+          </div>
+          <div class="glass-card">
+            <h3>✅ The MCDM (Multi-Criteria) Solution</h3>
+            <p>ShopWise models product ranking as a Multi-Criteria Decision Making problem. We evaluate every product across four distinct criteria simultaneously, calculating mathematical trade-offs using <strong>TOPSIS</strong>.</p>
+            <div class="math-block">
+              Rank Score = distance to Ideal Worst / (distance to Ideal Best + distance to Ideal Worst)
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 3: The 4 Evaluation Criteria -->
+    <div class="slide" id="slide-2">
+      <div class="slide-content">
+        <div class="slide-header">
+          <div class="slide-tag">Engine Mechanics</div>
+          <h2 class="slide-title">The Four Precomputed Criteria</h2>
+        </div>
+        <div class="grid-4">
+          <div class="glass-card" style="height: 100%;">
+            <span class="badge badge-rose">totalCost</span>
+            <h3 style="margin-top:0.5rem">Cost (Min)</h3>
+            <p style="font-size:0.85rem">Actual total cost paid by the user: sale price plus shipping.</p>
+            <div class="math-block" style="font-size:0.75rem; border-left-color:var(--accent-rose); color:var(--accent-rose)">
+              cost = price + shipping
+            </div>
+          </div>
+          <div class="glass-card">
+            <span class="badge badge-green">qualityIndex</span>
+            <h3 style="margin-top:0.5rem">Quality (Max)</h3>
+            <p style="font-size:0.85rem">Blends average rating, log-damped reviews count, and positive sentiment percentage.</p>
+            <div class="math-block" style="font-size:0.7rem">
+              w1*(R/5) + w2*(ln(N+1)/10) + w3*(Pos/100)
+            </div>
+          </div>
+          <div class="glass-card">
+            <span class="badge badge-green">trust</span>
+            <h3 style="margin-top:0.5rem">Trust (Max)</h3>
+            <p style="font-size:0.85rem">Measures transaction security based on condition, volume, and platform trust.</p>
+            <div class="math-block" style="font-size:0.7rem">
+              w1*(min(N/100,1)) + w2*(cond) + w3*(Pos) + w4*(plat)
+            </div>
+          </div>
+          <div class="glass-card">
+            <span class="badge badge-green">convenience</span>
+            <h3 style="margin-top:0.5rem">Convenience</h3>
+            <p style="font-size:0.85rem">Measures execution friction: inverse delivery speed and stock availability status.</p>
+            <div class="math-block" style="font-size:0.75rem">
+              w1*(1/days) + w2*(stock)
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 4: Worked Example - Raw Dataset -->
+    <div class="slide" id="slide-3">
+      <div class="slide-content">
+        <div class="slide-header">
+          <div class="slide-tag">Worked Example</div>
+          <h2 class="slide-title">The Three Laptop Candidates</h2>
+        </div>
+        <p style="color: var(--text-muted); margin-bottom: 1rem;">Suppose a user searches for "laptop". The candidate pool is narrowed to the following three products:</p>
+        <table class="slide-table">
+          <thead>
+            <tr>
+              <th>Property</th>
+              <th>Laptop A (Budget Master)</th>
+              <th>Laptop B (Pro Performer)</th>
+              <th>Laptop C (Value Renewed)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="highlight-text">Price / Sale Price</td>
+              <td>55,000 / <span class="cost-text">50,000 PKR</span></td>
+              <td>90,000 / <span class="cost-text">85,000 PKR</span></td>
+              <td>70,000 / <span class="cost-text">70,000 PKR</span></td>
+            </tr>
+            <tr>
+              <td class="highlight-text">Shipping Cost</td>
+              <td class="cost-text">500 PKR</td>
+              <td class="cost-text">0 PKR (Free)</td>
+              <td class="cost-text">1,000 PKR</td>
+            </tr>
+            <tr>
+              <td class="highlight-text">Average Rating / Reviews</td>
+              <td><span class="benefit-text">4.2</span> / 25 reviews</td>
+              <td><span class="benefit-text">4.7</span> / 150 reviews</td>
+              <td><span class="benefit-text">4.0</span> / 10 reviews</td>
+            </tr>
+            <tr>
+              <td class="highlight-text">Positive Sentiment %</td>
+              <td>80%</td>
+              <td>95%</td>
+              <td>60%</td>
+            </tr>
+            <tr>
+              <td class="highlight-text">Condition / Platform Trust</td>
+              <td>New / 0.80</td>
+              <td>New / 0.90</td>
+              <td>Refurbished / 0.60</td>
+            </tr>
+            <tr>
+              <td class="highlight-text">Delivery / Stock</td>
+              <td>"3-5 days" (4 avg) / In Stock</td>
+              <td>"next day" (2 avg) / In Stock</td>
+              <td>"7 days" / Out of Stock</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Slide 5: The Decision Matrix -->
+    <div class="slide" id="slide-4">
+      <div class="slide-content">
+        <div class="slide-header">
+          <div class="slide-tag">Worked Example - Step 1</div>
+          <h2 class="slide-title">Precomputed Decision Matrix (X)</h2>
+        </div>
+        <div class="grid-2">
+          <div>
+            <p style="color:var(--text-muted); margin-bottom:1rem">Applying the formulas translates raw attributes into comparable decimal indices, forming the decision matrix $X$:</p>
+            <table class="slide-table" style="font-size: 0.85rem;">
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th>Cost (Min)</th>
+                  <th>Quality (Max)</th>
+                  <th>Trust (Max)</th>
+                  <th>Convenience (Max)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="highlight-text">Laptop A</td>
+                  <td class="cost-text">50,500.0</td>
+                  <td class="benefit-text">0.725162</td>
+                  <td class="benefit-text">0.620000</td>
+                  <td class="benefit-text">0.550000</td>
+                </tr>
+                <tr>
+                  <td class="highlight-text">Laptop B</td>
+                  <td class="cost-text">85,000.0</td>
+                  <td class="benefit-text">0.855346</td>
+                  <td class="benefit-text">0.970000</td>
+                  <td class="benefit-text">0.700000</td>
+                </tr>
+                <tr>
+                  <td class="highlight-text">Laptop C</td>
+                  <td class="cost-text">71,000.0</td>
+                  <td class="benefit-text">0.627958</td>
+                  <td class="benefit-text">0.400000</td>
+                  <td class="benefit-text">0.285714</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div style="display:flex; flex-direction:column; justify-content:center">
+            <p style="color: var(--text-muted); margin-bottom: 0.5rem">In matrix notation:</p>
+            <div class="math-block" style="font-size: 1.1rem; line-height: 1.6;">
+              X = [ <br>
+              &nbsp;&nbsp;[50500.0, 0.725162, 0.620000, 0.550000],<br>
+              &nbsp;&nbsp;[85000.0, 0.855346, 0.970000, 0.700000],<br>
+              &nbsp;&nbsp;[71000.0, 0.627958, 0.400000, 0.285714]<br>
+              ]
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 6: Path A - Manual Weighting -->
+    <div class="slide" id="slide-5">
+      <div class="slide-content">
+        <div class="slide-header">
+          <div class="slide-tag">Worked Example - Path A</div>
+          <h2 class="slide-title">Manual (Default) Weights TOPSIS</h2>
+        </div>
+        <p style="color: var(--text-muted); margin-bottom:1.5rem">We evaluate the matrix using default weights representing balanced user preferences: 
+          <strong>[Cost: 0.40, Quality: 0.30, Trust: 0.20, Convenience: 0.10]</strong>.
+        </p>
+        <div class="grid-3">
+          <div class="glass-card">
+            <span class="badge badge-primary">1. Vector Normalization</span>
+            <p style="font-size:0.8rem; margin:0.5rem 0">Divide matrix values by column quadratic sums to remove units:</p>
+            <div class="math-block" style="font-size:0.75rem">
+              D_cost = 121,722.019<br>
+              D_qual = 1.285226<br>
+              D_trst = 1.218729<br>
+              D_conv = 0.934951
+            </div>
+          </div>
+          <div class="glass-card">
+            <span class="badge badge-primary">2. Weighted Matrix (V)</span>
+            <p style="font-size:0.8rem; margin:0.5rem 0">Multiply normalized values by criteria weights ($v_{ij} = r_{ij} \times w_j$):</p>
+            <table class="slide-table" style="font-size:0.7rem; margin-top:0">
+              <tr><th>V</th><th>Cost</th><th>Qual</th></tr>
+              <tr><td>A</td><td>0.1660</td><td>0.1693</td></tr>
+              <tr><td>B</td><td>0.2793</td><td>0.1997</td></tr>
+              <tr><td>C</td><td>0.2333</td><td>0.1466</td></tr>
+            </table>
+          </div>
+          <div class="glass-card">
+            <span class="badge badge-primary">3. Ideals (V+, V-)</span>
+            <p style="font-size:0.8rem; margin:0.5rem 0">Identify best (min cost, max benefits) and worst limits:</p>
+            <div class="math-block" style="font-size:0.75rem">
+              V+ = [0.1660, 0.1997, 0.1592, 0.0749]<br>
+              V- = [0.2793, 0.1466, 0.0656, 0.0306]
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 7: Path A Results -->
+    <div class="slide" id="slide-6">
+      <div class="slide-content">
+        <div class="slide-header">
+          <div class="slide-tag">Worked Example - Path A (Continued)</div>
+          <h2 class="slide-title">Distances & Final Ranks (Manual)</h2>
+        </div>
+        <div class="grid-2">
+          <div>
+            <p style="color:var(--text-muted); margin-bottom:1rem">Calculate Euclidean distances from each alternative to $V^+$ and $V^-$, then compute Closeness Coefficient ($P_i$):</p>
+            <div class="math-block" style="font-size:0.85rem">
+              P_i = S_i- / (S_i+ + S_i-)
+            </div>
+            <table class="slide-table">
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th>Distance Best (S+)</th>
+                  <th>Distance Worst (S-)</th>
+                  <th>Score (Pi)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr style="background: rgba(16, 185, 129, 0.1)">
+                  <td class="highlight-text">Laptop A (Budget Master)</td>
+                  <td>0.066931</td>
+                  <td>0.124381</td>
+                  <td class="benefit-text" style="font-weight:700">0.650147 (1st)</td>
+                </tr>
+                <tr>
+                  <td class="highlight-text">Laptop B (Pro Performer)</td>
+                  <td>0.113373</td>
+                  <td>0.116320</td>
+                  <td style="font-weight:700">0.506416 (2nd)</td>
+                </tr>
+                <tr style="opacity: 0.6">
+                  <td class="highlight-text">Laptop C (Value Renewed)</td>
+                  <td>0.134420</td>
+                  <td>0.046006</td>
+                  <td style="font-weight:700">0.254988 (3rd)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="glass-card" style="display:flex; flex-direction:column; justify-content:center">
+            <h3>🏆 Why Laptop A Wins</h3>
+            <p style="margin-bottom:1rem">Laptop A represents the most rational trade-off. It provides a massive <strong>34,500 PKR price savings</strong> over Laptop B (68.3% cheaper), while only sacrificing 18% in quality index and 27% in delivery speed.</p>
+            <p>Laptop C is ranked last because it is refurbished, out of stock, has slow delivery, and costs more than Laptop A.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 8: Path B - Automatic Weighting (CRITIC) -->
+    <div class="slide" id="slide-7">
+      <div class="slide-content">
+        <div class="slide-header">
+          <div class="slide-tag">Worked Example - Path B</div>
+          <h2 class="slide-title">Objective Weights with CRITIC</h2>
+        </div>
+        <p style="color:var(--text-muted); margin-bottom:1.5rem">CRITIC calculates weights dynamically after performing Min-Max Scaling on raw columns to mapping criteria values to a shared $[0, 1]$ scale.</p>
+        <div class="grid-3">
+          <div class="glass-card">
+            <h3>1. Column Standard Dev</h3>
+            <p style="font-size:0.8rem">Measures scaled data variance. Scales are now uniform:</p>
+            <div class="math-block" style="font-size:0.75rem">
+              Cost std: 0.410656<br>
+              Quality std: 0.409677<br>
+              Trust std: 0.411772<br>
+              Convenience std: 0.413394
+            </div>
+          </div>
+          <div class="glass-card">
+            <h3>2. Correlation Matrix</h3>
+            <p style="font-size:0.8rem">Measures redundancy. Quality, Trust, and Convenience are highly correlated ($r \approx 0.96 - 0.99$):</p>
+            <div class="math-block" style="font-size:0.7rem">
+              r_qual_trst = 0.998878<br>
+              r_qual_conv = 0.970984<br>
+              r_trst_conv = 0.958568
+            </div>
+          </div>
+          <div class="glass-card">
+            <h3>3. Calculated Weights</h3>
+            <p style="font-size:0.8rem">Applying $C_j = \sigma'_j \sum (1 - r_{jk})$ and normalizing:</p>
+            <div class="math-block" style="font-size:0.75rem; border-left-color: var(--accent-amber); color: var(--accent-amber)">
+              Cost weight: 49.12%<br>
+              Quality weight: 17.38%<br>
+              Trust weight: 18.09%<br>
+              Convenience weight: 15.41%
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 9: Path B Results -->
+    <div class="slide" id="slide-8">
+      <div class="slide-content">
+        <div class="slide-header">
+          <div class="slide-tag">Worked Example - Path B Results</div>
+          <h2 class="slide-title">Distances & Final Ranks (CRITIC)</h2>
+        </div>
+        <div class="grid-2">
+          <div>
+            <p style="color:var(--text-muted); margin-bottom:1rem">Running TOPSIS with scaled CRITIC weights results in a balanced ranking output. Because units are scaled, price does not complete wipe out other criteria:</p>
+            <table class="slide-table">
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th>Distance Best (S+)</th>
+                  <th>Distance Worst (S-)</th>
+                  <th>Score (Pi)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr style="background: rgba(16, 185, 129, 0.1)">
+                  <td class="highlight-text">Laptop A (Budget Master)</td>
+                  <td>0.060170</td>
+                  <td>0.150059</td>
+                  <td class="benefit-text" style="font-weight:700">0.713787 (1st)</td>
+                </tr>
+                <tr style="background: rgba(99, 102, 241, 0.1)">
+                  <td class="highlight-text">Laptop B (Pro Performer)</td>
+                  <td>0.139218</td>
+                  <td>0.112987</td>
+                  <td class="highlight-text" style="font-weight:700">0.447996 (2nd)</td>
+                </tr>
+                <tr style="opacity: 0.6">
+                  <td class="highlight-text">Laptop C (Value Renewed)</td>
+                  <td>0.140033</td>
+                  <td>0.056494</td>
+                  <td style="font-weight:700">0.287463 (3rd)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="glass-card" style="display:flex; flex-direction:column; justify-content:center">
+            <h3>⚖️ Stable Rank Order</h3>
+            <p style="margin-bottom:1rem">With the Min-Max scaling normalization implemented, **Laptop C remains in 3rd place**, as it should. It is refurbished, out of stock, and has low ratings.</p>
+            <p>This proves that the scaling update resolves the unit-variance issue, producing balanced and mathematically defensible data-driven weights.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 10: Comparison Summary -->
+    <div class="slide" id="slide-9">
+      <div class="slide-content">
+        <div class="slide-header">
+          <div class="slide-tag">Worked Example - Summary</div>
+          <h2 class="slide-title">Manual vs. Automatic Rankings</h2>
+        </div>
+        <p style="color:var(--text-muted); margin-bottom:1rem">A direct comparison of the final ranking scores under both methods:</p>
+        <table class="slide-table" style="font-size: 1rem;">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Manual Weights (Default Balanced)</th>
+              <th>Automatic Weights (Scaled CRITIC)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="highlight-text">Laptop A (Budget Master)</td>
+              <td><span class="badge badge-green">1st Place</span> (Score: 0.6501)</td>
+              <td><span class="badge badge-green">1st Place</span> (Score: 0.7138)</td>
+            </tr>
+            <tr>
+              <td class="highlight-text">Laptop B (Pro Performer)</td>
+              <td><span class="badge badge-primary">2nd Place</span> (Score: 0.5064)</td>
+              <td><span class="badge badge-primary">2nd Place</span> (Score: 0.4480)</td>
+            </tr>
+            <tr>
+              <td class="highlight-text">Laptop C (Value Renewed)</td>
+              <td><span class="badge badge-rose">3rd Place</span> (Score: 0.2550)</td>
+              <td><span class="badge badge-rose">3rd Place</span> (Score: 0.2875)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Slide 11: Academic Proofs -->
+    <div class="slide" id="slide-10">
+      <div class="slide-content">
+        <div class="slide-header">
+          <div class="slide-tag">Evaluation Panel Defense</div>
+          <h2 class="slide-title">Mathematical Validity Proofs</h2>
+        </div>
+        <div class="grid-2">
+          <div class="glass-card">
+            <h3>🥇 Proof 1: Pareto Dominance</h3>
+            <p style="margin-bottom: 0.8rem">In multi-objective optimization, an alternative Pareto-dominates another if it is better in at least one dimension and worse in none.</p>
+            <p><strong>Laptop A Pareto-dominates Laptop C:</strong> A is cheaper ($50,500$ vs $71,000$), has higher quality ($0.725$ vs $0.628$), higher trust ($0.62$ vs $0.40$), and higher convenience ($0.55$ vs $0.285$). Thus, Laptop A must mathematically rank higher than Laptop C under any valid weighting scheme.</p>
+          </div>
+          <div class="glass-card">
+            <h3>⚖️ Proof 2: Rational Trade-offs</h3>
+            <p style="margin-bottom: 0.8rem">Laptop A represents a superior consumer purchase over Laptop B.</p>
+            <p>Upgrading to Laptop B requires a massive <strong>68.3% cost premium</strong>. In return, the user only gains a <strong>17.9% improvement</strong> in quality index, a <strong>56.4% improvement</strong> in trust, and a <strong>27.2% improvement</strong> in convenience. For balanced defaults, TOPSIS correctly weights this and ranks Laptop A first.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 12: Interactive Sandbox -->
+    <div class="slide" id="slide-11">
+      <div class="slide-content" style="justify-content: flex-start;">
+        <div class="slide-header" style="margin-bottom: 1rem;">
+          <div class="slide-tag">Interactive Demo</div>
+          <h2 class="slide-title">MCDM Sandbox Simulator</h2>
+        </div>
+        
+        <div class="sandbox-container">
+          <!-- Sidebar Controls -->
+          <div class="sandbox-sidebar">
+            <div class="form-group">
+              <label for="sandboxMethod">Weight Method</label>
+              <select class="sandbox-select" id="sandboxMethod" onchange="changeSandboxMethod()">
+                <option value="default">Default Balanced (Manual)</option>
+                <option value="custom">Custom Sliders (Manual)</option>
+                <option value="critic">CRITIC Objective (Automatic)</option>
+              </select>
+            </div>
+            
+            <div class="form-group">
+              <label>Cost Weight <span class="slider-val" id="valCost">0.40</span></label>
+              <input type="range" class="slider-input" id="slideCost" min="0" max="1" step="0.05" value="0.40" oninput="updateCustomWeights()" disabled>
+            </div>
+            <div class="form-group">
+              <label>Quality Weight <span class="slider-val" id="valQuality">0.30</span></label>
+              <input type="range" class="slider-input" id="slideQuality" min="0" max="1" step="0.05" value="0.30" oninput="updateCustomWeights()" disabled>
+            </div>
+            <div class="form-group">
+              <label>Trust Weight <span class="slider-val" id="valTrust">0.20</span></label>
+              <input type="range" class="slider-input" id="slideTrust" min="0" max="1" step="0.05" value="0.20" oninput="updateCustomWeights()" disabled>
+            </div>
+            <div class="form-group">
+              <label>Convenience Weight <span class="slider-val" id="valConvenience">0.10</span></label>
+              <input type="range" class="slider-input" id="slideConvenience" min="0" max="1" step="0.05" value="0.10" oninput="updateCustomWeights()" disabled>
+            </div>
+          </div>
+
+          <!-- Main Table View -->
+          <div class="glass-card" style="display: flex; flex-direction: column;">
+            <h3 style="margin-bottom: 0.5rem;">Live Ranking Outputs</h3>
+            <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1rem;">Drag sliders or change method to see the rankings update dynamically using TOPSIS. (Note: Sliders are only active when weight method is "Custom Sliders").</p>
+            <table class="slide-table" id="sandboxTable">
+              <thead>
+                <tr>
+                  <th>Rank</th>
+                  <th>Product Name</th>
+                  <th>Score</th>
+                  <th>Cost</th>
+                  <th>Quality</th>
+                  <th>Trust</th>
+                  <th>Convenience</th>
+                </tr>
+              </thead>
+              <tbody id="sandboxTableBody">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Navigation Bar -->
+  <div class="nav-bar">
+    <div class="slide-progress" id="slideProgress">Slide 1 of 12</div>
+    <div class="nav-buttons">
+      <button class="nav-btn" id="prevBtn" onclick="prevSlide()" disabled>&larr; Previous</button>
+      <button class="nav-btn" id="nextBtn" onclick="nextSlide()">Next &rarr;</button>
+    </div>
+  </div>
+
+  <script>
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slide');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const progressText = document.getElementById('slideProgress');
+    const progressBar = document.getElementById('progressBar');
+
+    function updateNav() {
+      slides.forEach((slide, idx) => {
+        if (idx === currentSlide) {
+          slide.classList.add('active');
+        } else {
+          slide.classList.remove('active');
+        }
+      });
+      prevBtn.disabled = currentSlide === 0;
+      nextBtn.disabled = currentSlide === slides.length - 1;
+      progressText.innerText = `Slide ${currentSlide + 1} of ${slides.length}`;
+      progressBar.style.width = `${((currentSlide) / (slides.length - 1)) * 100}%`;
+    }
+
+    function nextSlide() {
+      if (currentSlide < slides.length - 1) {
+        currentSlide++;
+        updateNav();
+      }
+    }
+
+    function prevSlide() {
+      if (currentSlide > 0) {
+        currentSlide--;
+        updateNav();
+      }
+    }
+
+    // Keyboard controls
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ') {
+        nextSlide();
+      } else if (e.key === 'ArrowLeft') {
+        prevSlide();
+      }
+    });
+
+    // ----------------------------------------------------
+    // MCDM SANDBOX INTERACTIVE JAVASCRIPT CALCULATOR
+    // ----------------------------------------------------
+    const sandboxDataset = [
+      { name: "Laptop A (Budget Master)", criteria: [50500, 0.725162, 0.620000, 0.550000] },
+      { name: "Laptop B (Pro Performer)", criteria: [85000, 0.855346, 0.970000, 0.700000] },
+      { name: "Laptop C (Value Renewed)", criteria: [71000, 0.627958, 0.400000, 0.285714] }
+    ];
+
+    const criteriaTypes = ["cost", "benefit", "benefit", "benefit"];
+    const defaultWeights = [0.4, 0.3, 0.2, 0.1];
+    
+    // Calculated CRITIC weights from the backend algorithm (with scaling)
+    const criticWeights = [0.491185, 0.173834, 0.180916, 0.154064];
+
+    function changeSandboxMethod() {
+      const method = document.getElementById('sandboxMethod').value;
+      const inputs = [
+        document.getElementById('slideCost'),
+        document.getElementById('slideQuality'),
+        document.getElementById('slideTrust'),
+        document.getElementById('slideConvenience')
+      ];
+
+      if (method === 'default') {
+        inputs.forEach(i => i.disabled = true);
+        setSliders(defaultWeights);
+      } else if (method === 'critic') {
+        inputs.forEach(i => i.disabled = true);
+        setSliders(criticWeights);
+      } else if (method === 'custom') {
+        inputs.forEach(i => i.disabled = false);
+      }
+      calculateTOPSIS();
+    }
+
+    function setSliders(weights) {
+      document.getElementById('slideCost').value = weights[0];
+      document.getElementById('slideQuality').value = weights[1];
+      document.getElementById('slideTrust').value = weights[2];
+      document.getElementById('slideConvenience').value = weights[3];
+      updateLabels(weights);
+    }
+
+    function updateLabels(weights) {
+      document.getElementById('valCost').innerText = Number(weights[0]).toFixed(3);
+      document.getElementById('valQuality').innerText = Number(weights[1]).toFixed(3);
+      document.getElementById('valTrust').innerText = Number(weights[2]).toFixed(3);
+      document.getElementById('valConvenience').innerText = Number(weights[3]).toFixed(3);
+    }
+
+    function updateCustomWeights() {
+      const cost = parseFloat(document.getElementById('slideCost').value) || 0;
+      const qual = parseFloat(document.getElementById('slideQuality').value) || 0;
+      const trust = parseFloat(document.getElementById('slideTrust').value) || 0;
+      const conv = parseFloat(document.getElementById('slideConvenience').value) || 0;
+      
+      const sum = cost + qual + trust + conv;
+      if (sum > 0) {
+        updateLabels([cost / sum, qual / sum, trust / sum, conv / sum]);
+      } else {
+        updateLabels([0, 0, 0, 0]);
+      }
+      calculateTOPSIS();
+    }
+
+    function calculateTOPSIS() {
+      const costW = parseFloat(document.getElementById('valCost').innerText) || 0;
+      const qualW = parseFloat(document.getElementById('valQuality').innerText) || 0;
+      const trustW = parseFloat(document.getElementById('valTrust').innerText) || 0;
+      const convW = parseFloat(document.getElementById('valConvenience').innerText) || 0;
+      const wArray = [costW, qualW, trustW, convW];
+
+      const m = sandboxDataset.length;
+      const n = 4;
+
+      // 1. Column quadratic denominators
+      const denom = new Array(n).fill(0);
+      for (let j = 0; j < n; j++) {
+        let sumSq = 0;
+        for (let i = 0; i < m; i++) {
+          sumSq += sandboxDataset[i].criteria[j] * sandboxDataset[i].criteria[j];
+        }
+        denom[j] = Math.sqrt(sumSq) || 1e-12;
+      }
+
+      // 2. Normalized and Weighted Normalized Values
+      const weighted = [];
+      for (let i = 0; i < m; i++) {
+        weighted[i] = [];
+        for (let j = 0; j < n; j++) {
+          const norm = sandboxDataset[i].criteria[j] / denom[j];
+          weighted[i][j] = norm * wArray[j];
+        }
+      }
+
+      // 3. Find Ideal Best (V+) and Worst (V-)
+      const best = new Array(n);
+      const worst = new Array(n);
+      for (let j = 0; j < n; j++) {
+        let min = Infinity;
+        let max = -Infinity;
+        for (let i = 0; i < m; i++) {
+          const v = weighted[i][j];
+          if (v < min) min = v;
+          if (v > max) max = v;
+        }
+        if (criteriaTypes[j] === "cost") {
+          best[j] = min;
+          worst[j] = max;
+        } else {
+          best[j] = max;
+          worst[j] = min;
+        }
+      }
+
+      // 4. Distances
+      const dPlus = new Array(m).fill(0);
+      const dMinus = new Array(m).fill(0);
+      const scores = new Array(m).fill(0);
+      for (let i = 0; i < m; i++) {
+        let sumPlus = 0;
+        let sumMinus = 0;
+        for (let j = 0; j < n; j++) {
+          const diffPlus = weighted[i][j] - best[j];
+          const diffMinus = weighted[i][j] - worst[j];
+          sumPlus += diffPlus * diffPlus;
+          sumMinus += diffMinus * diffMinus;
+        }
+        dPlus[i] = Math.sqrt(sumPlus);
+        dMinus[i] = Math.sqrt(sumMinus);
+        
+        const sumDist = dPlus[i] + dMinus[i];
+        scores[i] = sumDist > 1e-12 ? dMinus[i] / sumDist : 0;
+      }
+
+      // 5. Build results & sort
+      const results = sandboxDataset.map((item, idx) => ({
+        name: item.name,
+        score: scores[idx],
+        criteria: item.criteria
+      }));
+
+      results.sort((a, b) => b.score - a.score);
+
+      // Render rows
+      const tbody = document.getElementById('sandboxTableBody');
+      tbody.innerHTML = '';
+      results.forEach((r, idx) => {
+        const row = document.createElement('tr');
+        row.className = 'sandbox-rank-row';
+        if (idx === 0) row.style.background = 'rgba(16, 185, 129, 0.08)';
+        
+        row.innerHTML = `
+          <td class="highlight-text" style="font-weight: 700; color: ${idx === 0 ? 'var(--accent-green)' : 'inherit'}">#${idx + 1}</td>
+          <td class="highlight-text">${r.name}</td>
+          <td class="benefit-text" style="font-weight: 700;">${r.score.toFixed(6)}</td>
+          <td class="cost-text">${r.criteria[0].toLocaleString()} PKR</td>
+          <td>${r.criteria[1].toFixed(4)}</td>
+          <td>${r.criteria[2].toFixed(4)}</td>
+          <td>${r.criteria[3].toFixed(4)}</td>
+        `;
+        tbody.appendChild(row);
+      });
+    }
+
+    // Initialize Sandbox
+    changeSandboxMethod();
+  </script>
+</body>
+</html>
