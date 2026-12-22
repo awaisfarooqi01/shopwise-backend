@@ -544,11 +544,11 @@ This project qualifies as a complex engineering problem because it involves:
 
 **Group Members:**
 - Arooba Zamir – Reg#: 22MDSWE214
-- Muhammad Awais Farooqi – Reg#: 22MDSWE211
+- Muhammad Awais Farooqi – Reg#: 22MDSWE221
 - Adila Nazir – Reg#: 22MDSWE203
 
 **Supervisor:**
-- Engr. Hamid Ullah
+- Dr. Syed Zafar Ali Shah
 - Department of Computer Software Engineering, UET Mardan
 
 **Institution:**
